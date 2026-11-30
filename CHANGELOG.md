@@ -3,6 +3,9 @@ Changelog
 
 UNRELEASED
 ----------
+
+4.2.0
+-----
 - Adds: `Header` takes `position` ('fixed' or 'sticky') and `sx`; `Footer` takes `position` ('fixed' or 'static') and `sx`. The defaults are unchanged
 - Adds: `AppWrapper` takes `layout="flex"`, which lays the page out as a column with a sticky header and no spacers. `SPACER_HEADER` and `SPACER_FOOTER` are deprecated
 - Adds: `Button` takes `sx` and `fullWidth`
