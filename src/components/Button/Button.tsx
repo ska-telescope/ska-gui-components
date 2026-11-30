@@ -1,5 +1,5 @@
 import React, { ElementType, JSX } from 'react';
-import { Button, PopperPlacementType, Tooltip } from '@mui/material';
+import { Button, PopperPlacementType, SxProps, Theme, Tooltip } from '@mui/material';
 import { useTheme } from '@mui/material';
 //
 import AddIcon from '../Icons/classic/AddIcon';
@@ -61,6 +61,7 @@ export interface ButtonProps {
   color?: ButtonColorTypes;
   component?: string;
   disabled?: boolean;
+  fullWidth?: boolean;
   icon?: JSX.Element | string;
   label: string;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
@@ -70,6 +71,8 @@ export interface ButtonProps {
   toolTip?: string;
   toolTipPlacement?: string;
   variant?: ButtonVariantTypes;
+  /** Extra styles for the button, merged over the defaults. */
+  sx?: SxProps<Theme>;
 }
 
 export function OurButton({
@@ -77,6 +80,7 @@ export function OurButton({
   color = ButtonColorTypes.Success,
   component = 'button',
   disabled = false,
+  fullWidth = false,
   icon,
   label,
   onClick,
@@ -86,6 +90,7 @@ export function OurButton({
   toolTip = '',
   toolTipPlacement = 'bottom',
   variant = ButtonVariantTypes.Outlined,
+  sx,
 }: ButtonProps): JSX.Element {
   const theme = useTheme();
 
@@ -159,7 +164,8 @@ export function OurButton({
 
   return (
     <Tooltip placement={toolTipPlacement as PopperPlacementType} title={toolTip} arrow>
-      <span>
+      {/* The span lets the tooltip show on a disabled button. It must be full width too for fullWidth to work. */}
+      <span style={fullWidth ? { display: 'block', width: '100%' } : undefined}>
         <Button
           aria-label={label}
           aria-describedby={ariaDescription}
@@ -168,11 +174,13 @@ export function OurButton({
           component={component as ElementType}
           data-testid={testId.length > 0 ? testId : 'button-' + label}
           disabled={disabled}
+          fullWidth={fullWidth}
           onClick={(e: React.MouseEvent<HTMLButtonElement>) => clicked(e)}
           ref={ref}
           role="button"
           size={size}
           startIcon={getIcon()}
+          sx={sx}
           type="submit"
           variant={variant}
         >
