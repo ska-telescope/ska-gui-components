@@ -131,7 +131,7 @@ export function DropDown({
                   onFocus={onFocus as FocusEventHandler}
                   required={required}
                   select
-                  sx={{ idth: '100%' }}
+                  sx={{ width: '100%' }}
                   SelectProps={{
                     MenuProps: {
                       PaperProps: {
@@ -194,7 +194,7 @@ export function DropDown({
                   onFocus={onFocus as FocusEventHandler}
                   required={required}
                   select
-                  sx={{ idth: '100%' }}
+                  sx={{ width: '100%' }}
                   SelectProps={{
                     MenuProps: {
                       PaperProps: {
@@ -241,7 +241,7 @@ export function DropDown({
             onFocus={onFocus as FocusEventHandler}
             required={required}
             select
-            sx={{ idth: '100%' }}
+            sx={{ width: '100%' }}
             SelectProps={{
               MenuProps: {
                 PaperProps: {

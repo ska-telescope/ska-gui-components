@@ -30,3 +30,16 @@ Usage
 
     - `import { ??????? } from "@ska-telescope/ska-gui-components";`
 
+
+.. admonition:: Page layout
+
+    To work across window sizes and browser zoom levels, lay the page out as a column rather than
+    fixing the header and footer to the window and guessing their heights with spacers:
+
+    - Use ``AppWrapper layout="flex"``, or ``Header position="sticky"`` and ``Footer position="static"``
+      inside a ``display: flex; flexDirection: column; minHeight: 100dvh`` container, with the main
+      content set to ``flex: 1; minWidth: 0``
+    - Don't put fixed pixel widths or heights on layout containers; let content set the size, and
+      use ``maxWidth``/``maxHeight`` where a limit is needed
+    - Give every Grid ``size`` that isn't 12 a larger breakpoint too, e.g. ``size={{ xs: 12, md: 6 }}``,
+      so columns stack on narrow screens

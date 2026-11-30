@@ -99,3 +99,10 @@ export const WithoutSensitivityCalculator = {
     sensCalc: { label: '', tooltip: '', url: '' }, // no url → button hidden
   },
 };
+
+export const LongTitle = {
+  args: {
+    ...Default.args,
+    title: 'A long application name to check the header at narrow widths',
+  },
+};

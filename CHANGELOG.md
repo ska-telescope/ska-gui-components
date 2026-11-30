@@ -3,6 +3,11 @@ Changelog
 
 UNRELEASED
 ----------
+- Adds: `Header` takes `position` ('fixed' or 'sticky') and `sx`; `Footer` takes `position` ('fixed' or 'static') and `sx`. The defaults are unchanged
+- Adds: `AppWrapper` takes `layout="flex"`, which lays the page out as a column with a sticky header and no spacers. `SPACER_HEADER` and `SPACER_FOOTER` are deprecated
+- Adds: `Button` takes `sx` and `fullWidth`
+- Fixes: `Header` grows to fit its contents instead of letting them spill over the page in a narrow or zoomed window, and cuts the title off with an ellipsis when space is short
+- Fixes: `DropDown` width style never applied, due to a typo
 
 4.1.0
 -----

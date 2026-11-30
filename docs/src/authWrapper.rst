@@ -46,5 +46,6 @@ This can be configured via a number of properties, which are listed later on thi
    "storageThemeMode", "string", "Yes", "Current mode of the theme, usually provided by a storage variable"
    "storageToggleTheme", "function", "Yes", "Function that toggles the theme between available options"
    "storageUpdateTelescope?", "function", "No", "function that is executed if the telescope toggle is clicked"
+   "layout", "'fixed' | 'flex'", "No", "'flex' stacks a sticky header, the content and a static footer in a column with no spacers (recommended). Default 'fixed'"
    "version", "string", "No", "Version displayed in the footer"
    "versionTooltip", "string", "No", "Tooltip for the version displayed in the footer"
