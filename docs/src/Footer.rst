@@ -30,6 +30,8 @@ This is so that additional information like API version can be also provided if 
 .. csv-table:: Properties
    :header: "Property", "Type", "Required", "default", ""
 
+    "position", "'fixed' | 'static'", "No", "fixed", "'static' puts the footer in the page flow so it never covers content (recommended)"
+    "sx", "SxProps", "No", "", "Extra styles for the footer bar, merged over the defaults"
     "testId", "string", "No", "footer-testId", "Identifier for testing purposes"
     "version", "string", "No", "Version of the GUI Components", ""
     "versionTooltip", "string", "No", "Optional tooltip when hovering over the version", ""
