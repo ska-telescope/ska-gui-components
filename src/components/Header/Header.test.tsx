@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { render } from '@testing-library/react';
 import Header from '././Header';
 import { Help } from '../HelpModal/HelpModal';
@@ -32,5 +32,36 @@ describe('Header', () => {
         }}
       />,
     );
+  });
+});
+
+describe('Header layout', () => {
+  const storage = { themeMode: 'light', toggleTheme: () => {} };
+
+  test('is fixed to the window by default', () => {
+    const view = render(<Header storage={storage} title="Test" />);
+    expect(view.getByTestId('header-testId')).toHaveClass('MuiAppBar-positionFixed');
+  });
+
+  test('can be sticky, so it stays in the page flow', () => {
+    const view = render(<Header storage={storage} title="Test" position="sticky" />);
+    expect(view.getByTestId('header-testId')).toHaveClass('MuiAppBar-positionSticky');
+  });
+
+  test('grows to fit its contents rather than having a fixed height', () => {
+    const view = render(<Header storage={storage} title="Test" />);
+    const style = getComputedStyle(view.getByTestId('header-testId'));
+    expect(style.minHeight).toBe('64px');
+    expect(style.height).not.toBe('64px');
+  });
+
+  test('applies extra styles passed in sx', () => {
+    const view = render(<Header storage={storage} title="Test" sx={{ zIndex: 1234 }} />);
+    expect(getComputedStyle(view.getByTestId('header-testId')).zIndex).toBe('1234');
+  });
+
+  test('shows the whole title as a tooltip, as it may be cut off', () => {
+    const view = render(<Header storage={storage} title="A long application title" />);
+    expect(view.getByTestId('headerTitleId')).toHaveAttribute('title', 'A long application title');
   });
 });

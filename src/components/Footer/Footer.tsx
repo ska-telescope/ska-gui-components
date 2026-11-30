@@ -7,6 +7,8 @@ import {
   Paper,
   PopperPlacementType,
   Stack,
+  SxProps,
+  Theme,
   Typography,
   useTheme,
 } from '@mui/material';
@@ -28,7 +30,13 @@ export interface FooterProps {
   testId?: string;
   version?: string;
   versionTooltip?: string;
+  position?: FooterPosition;
+  /** Extra styles for the footer bar, merged over the defaults. */
+  sx?: SxProps<Theme>;
 }
+
+/** 'static' (recommended) puts the footer in the page flow, so it never covers content. */
+export type FooterPosition = 'fixed' | 'static';
 
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: 'transparent',
@@ -48,6 +56,8 @@ export function Footer({
   toolTipPlacement = 'top',
   version = GUI_COMPONENTS_VERSION,
   versionTooltip,
+  position = 'fixed',
+  sx,
 }: FooterProps) {
   const fullYear = new Date().getFullYear();
 
@@ -62,10 +72,14 @@ export function Footer({
       aria-hidden={false}
       data-testid={testId}
       color="primary"
-      position="fixed"
+      position={position}
       enableColorOnDark
       elevation={0}
-      sx={{ borderTop: '1px solid darkgrey', bottom: 0, top: 'auto' }}
+      sx={[
+        { borderTop: '1px solid darkgrey' },
+        position === 'fixed' && { bottom: 0, top: 'auto' },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       <Grid pr={1} container direction="row" justifyContent="space-between" alignItems="center">
         <Item sx={{ backgroundColor: 'transparent', boxShadow: 0 }}>

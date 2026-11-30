@@ -1,4 +1,14 @@
-import { AppBar, Box, Drawer, Grid, Paper, Typography, useTheme } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  Drawer,
+  Grid,
+  Paper,
+  SxProps,
+  Theme,
+  Typography,
+  useTheme,
+} from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { Logo } from '../Logo/Logo';
 import { Symbol } from '../Symbol/Symbol';
@@ -50,7 +60,10 @@ export type Storage = {
 
 const LOGO_HEIGHT = 30;
 const SKAO_URL = 'https://www.skao.int/';
-const APP_BAR_HEIGHT = 64; // adjust if your AppBar height differs
+const APP_BAR_HEIGHT = 64;
+
+/** 'sticky' (recommended) keeps the header in the page flow, so the app needs no spacer for it. */
+export type HeaderPosition = 'fixed' | 'sticky';
 
 function openLink(link: string) {
   window.open(link, '_blank');
@@ -77,6 +90,9 @@ export interface HeaderProps {
   children?: Children;
   accessibility?: boolean;
   accessibilityColor?: string[];
+  position?: HeaderPosition;
+  /** Extra styles for the header bar, merged over the defaults. */
+  sx?: SxProps<Theme>;
 }
 
 export function Header({
@@ -98,6 +114,8 @@ export function Header({
   children,
   accessibility = false,
   accessibilityColor = [],
+  position = 'fixed',
+  sx,
 }: HeaderProps): JSX.Element {
   const theme = useTheme();
   const setThemeMode = () =>
@@ -148,14 +166,28 @@ export function Header({
         aria-hidden={false}
         data-testid={testId}
         color="primary"
-        position="fixed"
+        position={position}
         enableColorOnDark
         elevation={0}
-        sx={{ borderBottom: '1px solid darkgrey', height: APP_BAR_HEIGHT }}
+        // minHeight, not height, so the bar grows rather than its contents spilling over the page
+        sx={[
+          {
+            borderBottom: '1px solid darkgrey',
+            minHeight: APP_BAR_HEIGHT,
+            justifyContent: 'center',
+          },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
       >
-        <Grid container alignItems="center" direction="row" justifyContent="space-between">
-          <Item sx={{ backgroundColor: 'transparent', boxShadow: 0 }}>
-            <Box display="flex" justifyContent="flex-start" alignItems="center">
+        <Grid
+          container
+          alignItems="center"
+          direction="row"
+          justifyContent="space-between"
+          wrap="nowrap"
+        >
+          <Item sx={{ backgroundColor: 'transparent', boxShadow: 0, minWidth: 0 }}>
+            <Box display="flex" justifyContent="flex-start" alignItems="center" minWidth={0}>
               <OurIconButton
                 ariaTitle="skaWebsite"
                 onClick={() => openLink(SKAO_URL)}
@@ -170,16 +202,18 @@ export function Header({
                 toolTip={toolTip?.skao}
               ></OurIconButton>
               {title && (
-                <Typography data-testid="headerTitleId" variant="h5">
+                <Typography data-testid="headerTitleId" variant="h5" noWrap title={title}>
                   | {title.toUpperCase()}
                 </Typography>
               )}
             </Box>
           </Item>
           {children && (
-            <Item sx={{ backgroundColor: 'transparent', boxShadow: 0 }}>{children}</Item>
+            <Item sx={{ backgroundColor: 'transparent', boxShadow: 0, flexShrink: 0 }}>
+              {children}
+            </Item>
           )}
-          <Item sx={{ backgroundColor: 'transparent', boxShadow: 0 }}>
+          <Item sx={{ backgroundColor: 'transparent', boxShadow: 0, flexShrink: 0 }}>
             <Box mr={1} display="flex" justifyContent="flex-end" alignItems="center">
               <Box mr={1} display="flex" justifyContent="flex-end" alignItems="center">
                 {loginComponent}

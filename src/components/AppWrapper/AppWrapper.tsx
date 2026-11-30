@@ -1,13 +1,18 @@
 import React, { JSX } from 'react';
-import { Paper } from '@mui/material';
+import { Box, Paper } from '@mui/material';
 import { Spacer, SPACER_VERTICAL } from '../Spacer/Spacer';
 import CopyrightModal from '../CopyrightModal/CopyrightModal';
 import Footer from '../Footer/Footer';
 import Header from '../Header/Header';
 import { SKABrandColor } from '../../services/theme/createSKATheme';
 
+/** @deprecated Use layout="flex", which needs no spacers. */
 export const SPACER_HEADER = 70;
+/** @deprecated Use layout="flex", which needs no spacers. */
 export const SPACER_FOOTER = 0;
+
+/** 'flex' (recommended) stacks a sticky header, the content and the footer in a column, with no spacers. */
+export type AppWrapperLayout = 'fixed' | 'flex';
 
 export type Children = JSX.Element | JSX.Element[] | null;
 
@@ -80,6 +85,7 @@ export type AppWrapperProperties = {
   storageSetFlatten: (value: boolean) => void;
   version?: string;
   versionTooltip?: string;
+  layout?: AppWrapperLayout;
 };
 
 function TheHeader(properties: AppWrapperProperties): React.JSX.Element {
@@ -112,6 +118,7 @@ function TheHeader(properties: AppWrapperProperties): React.JSX.Element {
       selectTelescope={properties.selectTelescope}
       title={properties.application ? properties.application : 'SKA APPLICATION'}
       testId="skaHeader"
+      position={properties.layout === 'flex' ? 'sticky' : 'fixed'}
       toolTip={{
         skao: properties.iconSKAOToolTip ? properties.iconSKAOToolTip : 'SKAO WebSite',
         mode: properties.iconThemeToolTip ? properties.iconThemeToolTip : 'Colour Mode Toggle',
@@ -148,6 +155,7 @@ export function TheFooter(properties: AppWrapperProperties): React.JSX.Element {
       <Footer
         copyrightFunc={setShowCopyright}
         testId="footerId"
+        position={properties.layout === 'flex' ? 'static' : 'fixed'}
         version={properties.version}
         versionTooltip={properties.versionTooltip}
         children={properties.footerChildren}
@@ -158,6 +166,26 @@ export function TheFooter(properties: AppWrapperProperties): React.JSX.Element {
 }
 
 export function AppWrapper(properties: AppWrapperProperties) {
+  if (properties.layout === 'flex') {
+    // minWidth: 0 lets wide tables scroll inside themselves instead of the page scrolling sideways
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100dvh',
+          backgroundColor: 'secondary.contrastText',
+        }}
+      >
+        {TheHeader(properties)}
+        <Box component="main" sx={{ flex: 1, minWidth: 0 }}>
+          {properties.mainChildren}
+        </Box>
+        {TheFooter(properties)}
+      </Box>
+    );
+  }
+
   return (
     <Paper elevation={0} sx={{ height: '100%', backgroundColor: 'secondary.contrastText' }}>
       {TheHeader(properties)}

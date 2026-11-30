@@ -67,3 +67,6 @@ export { createSKATheme, SKABrandColor } from './services/theme/createSKATheme';
 export { getAppBarOverride, SKA_TOOL_BAR_COLOURS } from './services/theme/appBarColours';
 export type { SKAThemeMode } from './services/theme/createSKATheme';
 export type { SKATool } from './services/theme/appBarColours';
+export type { HeaderPosition } from './components/Header/Header';
+export type { FooterPosition } from './components/Footer/Footer';
+export type { AppWrapperLayout } from './components/AppWrapper/AppWrapper';
