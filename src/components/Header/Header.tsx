@@ -14,7 +14,7 @@ import { Logo } from '../Logo/Logo';
 import { Symbol } from '../Symbol/Symbol';
 import { TELESCOPE_LOW, TELESCOPE_MID } from '../../utils/telescopes';
 import { THEME_DARK, THEME_LIGHT } from '../../services/theme/themeModes';
-import { JSX, ReactNode, useState } from 'react';
+import { JSX, ReactNode, useEffect, useRef, useState } from 'react';
 import { SKABrandColor } from '../../services/theme/createSKATheme';
 import Children from '../../utils/types/types';
 import ColorSchemeContent from '../ColorSchemeContent/ColorSchemeContent';
@@ -158,9 +158,21 @@ export function Header({
   const [openDrawer, setOpenDrawer] = useState(false);
   const toggleDrawer = () => setOpenDrawer(!openDrawer);
 
+  // The drawer sits just below the header, which can grow taller than APP_BAR_HEIGHT
+  const appBarRef = useRef<HTMLElement>(null);
+  const [appBarHeight, setAppBarHeight] = useState(APP_BAR_HEIGHT);
+  useEffect(() => {
+    const appBar = appBarRef.current;
+    if (!accessibility || !appBar || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setAppBarHeight(appBar.offsetHeight));
+    observer.observe(appBar);
+    return () => observer.disconnect();
+  }, [accessibility]);
+
   return (
     <>
       <AppBar
+        ref={appBarRef}
         aria-label={ariaTitle}
         aria-describedby={ariaDescription}
         aria-hidden={false}
@@ -310,8 +322,10 @@ export function Header({
           PaperProps={{
             sx: {
               minWidth: 300,
-              top: APP_BAR_HEIGHT, // offset below header
-              height: `calc(100% - ${APP_BAR_HEIGHT * 2}px)`,
+              maxWidth: '100vw',
+              top: appBarHeight,
+              height: 'auto',
+              bottom: 0,
             },
           }}
         >

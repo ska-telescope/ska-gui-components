@@ -65,3 +65,16 @@ describe('Header layout', () => {
     expect(view.getByTestId('headerTitleId')).toHaveAttribute('title', 'A long application title');
   });
 });
+
+describe('Header colour settings drawer', () => {
+  test('sits below the header rather than a fixed offset', () => {
+    render(
+      <Header storage={{ themeMode: 'light', toggleTheme: () => {} }} title="Test" accessibility />,
+    );
+    const drawerPaper = document.querySelector('.MuiDrawer-paper') as HTMLElement;
+    const style = getComputedStyle(drawerPaper);
+    expect(style.top).toBe('64px');
+    expect(style.bottom).toBe('0px');
+    expect(style.height).not.toMatch(/calc/);
+  });
+});

@@ -74,3 +74,19 @@ export const light = {
     versionTooltip: '6.6.6',
   },
 };
+
+export const FlexLayout = {
+  parameters: { layout: 'fullscreen' },
+  args: {
+    ...Default.args,
+    layout: 'flex',
+    application: 'A long application name to check the header at narrow widths',
+    mainChildren: (
+      <div style={{ padding: 16 }}>
+        {Array.from({ length: 40 }, (_, i) => (
+          <p key={i}>Line {i + 1}: the last line should sit above the footer</p>
+        ))}
+      </div>
+    ),
+  },
+};
