@@ -3,6 +3,8 @@ Changelog
 
 UNRELEASED
 ----------
+- Fixes: `ControlledNumberField` with `decimalPlaces` calls `onChange` when the arrow keys step it (previously ignored `onChange`)
+- Fixes: `ControlledNumberField` with `decimalPlaces` keeps values set without typing (e.g. autofill), instead of turning them into a step
 
 4.2.0
 -----
