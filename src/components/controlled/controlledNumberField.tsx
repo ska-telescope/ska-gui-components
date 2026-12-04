@@ -39,16 +39,44 @@ const getDecimalDisplayValue = (
 // How close a value must be to a step to count as on it, as a fraction of a step
 const STEP_EPSILON = 1e-6;
 
+// Tries to closely match browser's native step functionality
 export const stepOnGrid = (
-  value: number,
+  value: number | null,
   stepSize: number,
   min: number,
+  max: number | undefined,
   direction: 1 | -1,
 ): number => {
-  const steps = (value - min) / stepSize;
+  const steps = ((value ?? 0) - min) / stepSize;
   const next =
     direction === 1 ? Math.floor(steps + STEP_EPSILON) + 1 : Math.ceil(steps - STEP_EPSILON) - 1;
-  return Number((min + next * stepSize).toPrecision(15));
+  const stepped = Number((min + next * stepSize).toPrecision(15));
+  return Math.min(Math.max(stepped, min), max ?? Infinity);
+};
+
+// Detect step direction or null if input is not a step
+export const browserStepDirection = (
+  shownText: string,
+  enteredText: string,
+  stepSize: number,
+  min: number,
+  max: number | undefined,
+): 1 | -1 | null => {
+  const shown = shownText === '' ? null : parseFloat(shownText);
+  const entered = parseFloat(enteredText);
+  if (Number.isNaN(shown) || isNaN(entered)) return null;
+  for (const direction of [1, -1] as const) {
+    const target = stepOnGrid(shown, stepSize, min, max, direction);
+    if (target !== shown && Math.abs(entered - target) <= STEP_EPSILON * stepSize) {
+      return direction;
+    }
+  }
+  return null;
+};
+
+const parseInput = (text: string): number | null => {
+  const parsed = parseFloat(text);
+  return isNaN(parsed) ? null : parsed;
 };
 
 const cssHideArrows = {
@@ -102,12 +130,8 @@ export const ControlledNumberField = <
           : (field.value ?? '');
 
         const step = (direction: 1 | -1, evt: SyntheticEvent) => {
-          const previous = field.value;
-          const current = typeof previous === 'number' ? previous : min;
-          const next = Math.min(
-            Math.max(stepOnGrid(current, stepSize, min, direction), min),
-            max ?? Infinity,
-          );
+          const previous = typeof field.value === 'number' ? field.value : null;
+          const next = stepOnGrid(previous, stepSize, min, max, direction);
           setRawInput(null);
           (evt.target as HTMLInputElement).value = next.toFixed(decimalPlaces);
           if (next === previous) return;
@@ -146,42 +170,30 @@ export const ControlledNumberField = <
             helperText={fieldState.error?.message || helperText}
             onChange={(evt: ChangeEvent) => {
               const input = evt.target as HTMLInputElement;
-              // Typing, pasting and deleting come as an InputEvent with an inputType; a step
-              // by the browser's arrows comes without one
-              const inputType = (evt.nativeEvent as InputEvent).inputType;
-              if (isDecimal && !inputType) {
-                const shown = parseFloat(displayValue);
-                const stepped = parseFloat(input.value);
-                if (!isNaN(shown) && !isNaN(stepped) && stepped !== shown) {
-                  // step() calls onChange itself so we can return after this
-                  step(stepped > shown ? 1 : -1, evt);
-                  return;
-                } else if (!isNaN(stepped)) {
-                  // A step from an empty field: the browser's value is already on the grid
-                  setRawInput(null);
-                  field.onChange(stepped);
-                }
-              } else if (isDecimal) {
-                setRawInput(input.value);
-                const parsed = parseFloat(input.value);
-                if (input.value === '') {
-                  field.onChange(null);
-                } else if (!isNaN(parsed)) {
-                  field.onChange(parsed);
-                }
-              } else {
+              if (!isDecimal) {
                 field.onChange(input.value === '' ? null : input.valueAsNumber);
+                onChange?.(evt);
+                return;
               }
-              if (onChange) {
-                onChange(evt);
+              // Check inputType to determine if event is an up/down step request.
+              const inputType = (evt.nativeEvent as InputEvent).inputType;
+              const direction = inputType
+                ? null
+                : browserStepDirection(displayValue, input.value, stepSize, min, max);
+              if (direction && displayValue !== '') {
+                step(direction, evt); // calls custom onChange internally, return after
+                return;
               }
+              // A step from an empty field is already on the grid, so it is shown rounded
+              setRawInput(direction ? null : input.value);
+              field.onChange(parseInput(input.value));
+              onChange?.(evt);
             }}
             onBlur={
               isDecimal
                 ? (evt) => {
                     setRawInput(null);
-                    const parsed = parseFloat((evt.target as HTMLInputElement).value);
-                    field.onChange(isNaN(parsed) ? null : parsed);
+                    field.onChange(parseInput((evt.target as HTMLInputElement).value));
                     field.onBlur();
                   }
                 : field.onBlur
