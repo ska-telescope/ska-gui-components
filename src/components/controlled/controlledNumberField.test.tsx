@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
-import React from 'react';
+import React, { ChangeEvent } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { ControlledNumberField, stepOnGrid } from './controlledNumberField';
 
@@ -120,7 +120,11 @@ describe('ControlledNumberField', () => {
 
   describe('with decimal places, stepped by the browser', () => {
     const step = 0.84934656;
-    const renderStepped = (defaultValue: number) =>
+    const renderStepped = (
+      defaultValue: number,
+      onChange?: (event: ChangeEvent) => void,
+      validate?: () => boolean,
+    ) =>
       render(
         <Wrapper defaultValues={{ field: defaultValue }}>
           <ControlledNumberField
@@ -130,6 +134,8 @@ describe('ControlledNumberField', () => {
             min={step}
             max={12 * step}
             showArrows
+            onChange={onChange}
+            rules={{ validate }}
           />
           <StoredValue name="field" />
         </Wrapper>,
@@ -169,6 +175,50 @@ describe('ControlledNumberField', () => {
       fireEvent.keyDown(input(), { key: 'ArrowDown' });
 
       expect(stored()).toHaveTextContent(`number:${step}`);
+    });
+
+    test.each([
+      ['ArrowUp', '2.548'],
+      ['ArrowDown', '0.849'],
+    ])('calls onChange when %s steps, with the value stepped to', (key, expected) => {
+      // Reads the value while the handler runs, as a consumer's handler would
+      const seen: string[] = [];
+      const onChange = vi.fn((evt: ChangeEvent) =>
+        seen.push((evt.target as HTMLInputElement).value),
+      );
+      renderStepped(2 * step, onChange);
+
+      fireEvent.keyDown(input(), { key });
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(seen).toEqual([expected]);
+    });
+
+    // The browser steps from the shown 1.699 down to the stored 2 steps, which is replaced by a
+    // step from the stored value, and onChange should see that value, once
+    test("calls onChange once, with the value stepped to rather than the browser's", () => {
+      const seen: string[] = [];
+      const onChange = vi.fn((evt: ChangeEvent) =>
+        seen.push((evt.target as HTMLInputElement).value),
+      );
+      renderStepped(2 * step, onChange);
+
+      browserStep(input(), String(2 * step));
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(seen).toEqual(['0.849']);
+    });
+
+    // The form validates on every change it is given, so an unchanged validate shows it was given none
+    test('does not call onChange or change the form when a step at a limit leaves the value as it was', () => {
+      const onChange = vi.fn();
+      const validate = vi.fn(() => true);
+      renderStepped(12 * step, onChange, validate);
+
+      fireEvent.keyDown(input(), { key: 'ArrowUp' });
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(validate).not.toHaveBeenCalled();
     });
 
     test('keeps what the user types', () => {

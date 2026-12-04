@@ -1,7 +1,7 @@
 import { Controller, FieldValues, FieldPathByValue, RegisterOptions } from 'react-hook-form';
 import type { JSX } from 'react';
 import { TextField, TextFieldProps } from '@mui/material';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, SyntheticEvent, useState } from 'react';
 
 // Only paths whose value is number | null are accepted, as that is what the field stores, so
 // binding it to a field typed as a string (and so given a string default) is a type error
@@ -101,11 +101,18 @@ export const ControlledNumberField = <
           ? getDecimalDisplayValue(field.value, decimalPlaces, rawInput)
           : (field.value ?? '');
 
-        const step = (direction: 1 | -1) => {
-          const current = typeof field.value === 'number' ? field.value : min;
-          const next = stepOnGrid(current, stepSize, min, direction);
+        const step = (direction: 1 | -1, evt: SyntheticEvent) => {
+          const previous = field.value;
+          const current = typeof previous === 'number' ? previous : min;
+          const next = Math.min(
+            Math.max(stepOnGrid(current, stepSize, min, direction), min),
+            max ?? Infinity,
+          );
           setRawInput(null);
-          field.onChange(Math.min(Math.max(next, min), max ?? Infinity));
+          (evt.target as HTMLInputElement).value = next.toFixed(decimalPlaces);
+          if (next === previous) return;
+          field.onChange(next);
+          onChange?.(evt as unknown as ChangeEvent);
         };
 
         return (
@@ -131,7 +138,7 @@ export const ControlledNumberField = <
             onKeyDown={(evt) => {
               if (isDecimal && (evt.key === 'ArrowUp' || evt.key === 'ArrowDown')) {
                 evt.preventDefault();
-                step(evt.key === 'ArrowUp' ? 1 : -1);
+                step(evt.key === 'ArrowUp' ? 1 : -1, evt);
               }
               otherProps.onKeyDown?.(evt);
             }}
@@ -146,7 +153,9 @@ export const ControlledNumberField = <
                 const shown = parseFloat(displayValue);
                 const stepped = parseFloat(input.value);
                 if (!isNaN(shown) && !isNaN(stepped) && stepped !== shown) {
-                  step(stepped > shown ? 1 : -1);
+                  // step() calls onChange itself so we can return after this
+                  step(stepped > shown ? 1 : -1, evt);
+                  return;
                 } else if (!isNaN(stepped)) {
                   // A step from an empty field: the browser's value is already on the grid
                   setRawInput(null);
