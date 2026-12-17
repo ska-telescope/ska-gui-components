@@ -19,6 +19,7 @@ export { CopyrightModal } from './components/CopyrightModal/CopyrightModal';
 export { SKAODataGrid as DataGrid } from './components/DataGrid/DataGrid';
 export { DateEntry } from './components/DateEntry/DateEntry';
 export { DropDown } from './components/DropDown/DropDown';
+export { EntityDialog } from './components/EntityDialog/EntityDialog';
 export { LABEL_POSITION, STATE, TYPE, EntryField } from './components/EntryField/EntryField';
 export { FileUpload, FileUploadStatus } from './components/FileUpload/FileUpload';
 export { Footer } from './components/Footer/Footer';
@@ -60,6 +61,25 @@ export { Symbol, SYMBOL_DEFAULT_HEIGHT } from './components/Symbol/Symbol';
 export { TelescopeList, TELESCOPE_LOW, TELESCOPE_MID } from './utils/telescopes';
 
 export type { AccessibilityMode, ThemeMode } from './services/theme/themeModes';
+export type {
+  EntityContent,
+  EntityCustomContent,
+  EntityDialogProps,
+  EntityField,
+  EntityFieldsContent,
+  EntityHeader,
+  EntityLink,
+  EntityNoticeContent,
+  EntityRelation,
+  EntityTab,
+  EntityTableColumn,
+  EntityTableContent,
+  EntityTableRow,
+  EntityValue,
+  EntityValueObject,
+  StatusTone,
+  ValueType,
+} from './components/EntityDialog/types';
 
 // Theme system
 export { SKAThemeProvider } from './services/theme/SKAThemeProvider';
