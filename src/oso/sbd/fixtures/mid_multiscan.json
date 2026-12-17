@@ -1,0 +1,274 @@
+{
+  "interface": "https://schema.skao.int/ska-oso-pdm-sbd/0.1",
+  "sbd_id": "sbd-1qd1tmmatdep",
+  "name": "Mid multiscan",
+  "telescope": "ska_mid",
+  "metadata": {
+    "version": 3,
+    "created_by": "Alex Mock",
+    "created_on": "2026-12-07T14:03:16Z",
+    "last_modified_by": "Alex Mock",
+    "last_modified_on": "2026-12-07T15:53:59Z",
+    "pdm_version": "30.0.0"
+  },
+  "targets": [
+    {
+      "target_id": "target-hercules-a",
+      "name": "Hercules A",
+      "pointing_pattern": {
+        "active": "PointedMosaicParameters",
+        "parameters": [
+          {
+            "kind": "PointedMosaicParameters",
+            "offsets": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "units": "arcsec"
+          }
+        ]
+      },
+      "reference_coordinate": {
+        "kind": "icrs",
+        "ra_str": "16:51:08.147",
+        "dec_str": "+04:59:33.32",
+        "pm_ra": 0.0,
+        "pm_dec": 0.0,
+        "parallax": 0.0,
+        "epoch": 2000.0
+      },
+      "radial_velocity": {
+        "quantity": {
+          "value": 0.0,
+          "unit": "km / s"
+        },
+        "definition": "RADIO",
+        "reference_frame": "LSRK",
+        "redshift": 0.0
+      }
+    },
+    {
+      "target_id": "target-m83",
+      "name": "M83",
+      "pointing_pattern": {
+        "active": "PointedMosaicParameters",
+        "parameters": [
+          {
+            "kind": "PointedMosaicParameters",
+            "offsets": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "units": "arcsec"
+          }
+        ]
+      },
+      "reference_coordinate": {
+        "kind": "icrs",
+        "ra_str": "13:37:00.919",
+        "dec_str": "-29:51:56.74",
+        "pm_ra": 0.0,
+        "pm_dec": 0.0,
+        "parallax": 0.0,
+        "epoch": 2000.0
+      },
+      "radial_velocity": {
+        "quantity": {
+          "value": 0.0,
+          "unit": "km / s"
+        },
+        "definition": "RADIO",
+        "reference_frame": "LSRK",
+        "redshift": 0.0
+      }
+    },
+    {
+      "target_id": "target-j0437",
+      "name": "PSR J0437-4715",
+      "pointing_pattern": {
+        "active": "PointedMosaicParameters",
+        "parameters": [
+          {
+            "kind": "PointedMosaicParameters",
+            "offsets": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "units": "arcsec"
+          }
+        ]
+      },
+      "reference_coordinate": {
+        "kind": "icrs",
+        "ra_str": "04:37:15.896",
+        "dec_str": "-47:15:09.11",
+        "pm_ra": 0.0,
+        "pm_dec": 0.0,
+        "parallax": 0.0,
+        "epoch": 2000.0
+      },
+      "radial_velocity": {
+        "quantity": {
+          "value": 0.0,
+          "unit": "km / s"
+        },
+        "definition": "RADIO",
+        "reference_frame": "LSRK",
+        "redshift": 0.0
+      },
+      "tied_array_beams": {
+        "pst_beams": [
+          {
+            "beam_id": 1,
+            "beam_name": "PSR J0437-4715 PST1",
+            "beam_coordinate": {
+              "kind": "icrs",
+              "ra_str": "04:37:15.896",
+              "dec_str": "-47:15:09.11",
+              "pm_ra": 0.0,
+              "pm_dec": 0.0,
+              "parallax": 0.0,
+              "epoch": 2000.0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "csp_configurations": [
+    {
+      "config_id": "csp-band1-1spw",
+      "name": "csp-band1-1spw",
+      "midcbf": {
+        "frequency_band": "1",
+        "subbands": [
+          {
+            "frequency_slice_offset": {
+              "value": 0.0,
+              "unit": "MHz"
+            },
+            "correlation_spws": [
+              {
+                "spw_id": 1,
+                "zoom_factor": 0,
+                "centre_frequency": 450007040.0,
+                "number_of_channels": 14880,
+                "channel_averaging_factor": 1,
+                "time_integration_factor": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "config_id": "csp-band2-2spws",
+      "name": "csp-band2-2spws",
+      "midcbf": {
+        "frequency_band": "2",
+        "subbands": [
+          {
+            "frequency_slice_offset": {
+              "value": 0.0,
+              "unit": "MHz"
+            },
+            "correlation_spws": [
+              {
+                "spw_id": 1,
+                "zoom_factor": 0,
+                "centre_frequency": 1300000000.0,
+                "number_of_channels": 14880,
+                "channel_averaging_factor": 1,
+                "time_integration_factor": 1
+              },
+              {
+                "spw_id": 2,
+                "zoom_factor": 0,
+                "centre_frequency": 1500000000.0,
+                "number_of_channels": 7440,
+                "channel_averaging_factor": 1,
+                "time_integration_factor": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "config_id": "csp-band2-1spw",
+      "name": "csp-band2-1spw",
+      "midcbf": {
+        "frequency_band": "2",
+        "subbands": [
+          {
+            "frequency_slice_offset": {
+              "value": 0.0,
+              "unit": "MHz"
+            },
+            "correlation_spws": [
+              {
+                "spw_id": 1,
+                "zoom_factor": 0,
+                "centre_frequency": 1425000000.0,
+                "number_of_channels": 14880,
+                "channel_averaging_factor": 1,
+                "time_integration_factor": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "dish_allocations": {
+    "dish_allocation_id": "dish-allocation-00001",
+    "selected_subarray_definition": "AA0.5",
+    "dish_ids": [
+      "ska001",
+      "ska036",
+      "ska063",
+      "ska100"
+    ],
+    "scan_sequence": [
+      {
+        "scan_definition_id": "scan-1",
+        "target_ref": "target-hercules-a",
+        "csp_configuration_ref": "csp-band1-1spw",
+        "pointing_correction": "MAINTAIN",
+        "scan_duration_ms": 30000.0,
+        "scan_duration": {
+          "value": 30.0,
+          "unit": "s"
+        }
+      },
+      {
+        "scan_definition_id": "scan-2",
+        "target_ref": "target-m83",
+        "csp_configuration_ref": "csp-band2-2spws",
+        "pointing_correction": "MAINTAIN",
+        "scan_duration_ms": 600000.0,
+        "scan_duration": {
+          "value": 10.0,
+          "unit": "min"
+        }
+      },
+      {
+        "scan_definition_id": "scan-3",
+        "target_ref": "target-j0437",
+        "csp_configuration_ref": "csp-band2-1spw",
+        "pointing_correction": "MAINTAIN",
+        "scan_duration_ms": 90000.0,
+        "scan_duration": {
+          "value": 1.5,
+          "unit": "min"
+        }
+      }
+    ]
+  }
+}

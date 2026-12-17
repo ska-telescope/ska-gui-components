@@ -1,0 +1,328 @@
+{
+  "interface": "https://schema.skao.int/ska-oso-pdm-sbd/0.1",
+  "sbd_id": "sbd-1qd1tmmatcxy",
+  "name": "Low single beam",
+  "telescope": "ska_low",
+  "metadata": {
+    "version": 3,
+    "created_by": "Alex Mock",
+    "created_on": "2026-12-07T14:03:16Z",
+    "last_modified_by": "Alex Mock",
+    "last_modified_on": "2026-12-07T15:53:59Z",
+    "pdm_version": "30.0.0"
+  },
+  "targets": [
+    {
+      "target_id": "target-47-tuc",
+      "name": "47 Tuc",
+      "pointing_pattern": {
+        "active": "PointedMosaicParameters",
+        "parameters": [
+          {
+            "kind": "PointedMosaicParameters",
+            "offsets": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "units": "arcsec"
+          }
+        ]
+      },
+      "reference_coordinate": {
+        "kind": "icrs",
+        "ra_str": "00:24:05.359",
+        "dec_str": "-72:04:53.20",
+        "pm_ra": 0.0,
+        "pm_dec": 0.0,
+        "parallax": 0.0,
+        "epoch": 2000.0
+      },
+      "radial_velocity": {
+        "quantity": {
+          "value": 0.0,
+          "unit": "km / s"
+        },
+        "definition": "RADIO",
+        "reference_frame": "LSRK",
+        "redshift": 0.0
+      },
+      "tied_array_beams": {
+        "pst_beams": [
+          {
+            "beam_id": 1,
+            "beam_name": "47 Tuc PST1",
+            "beam_coordinate": {
+              "kind": "icrs",
+              "ra_str": "00:24:05.359",
+              "dec_str": "-72:04:53.20",
+              "pm_ra": 0.0,
+              "pm_dec": 0.0,
+              "parallax": 0.0,
+              "epoch": 2000.0
+            }
+          },
+          {
+            "beam_id": 2,
+            "beam_name": "47 Tuc PST2",
+            "beam_coordinate": {
+              "kind": "icrs",
+              "ra_str": "00:24:05.359",
+              "dec_str": "-72:04:53.20",
+              "pm_ra": 0.0,
+              "pm_dec": 0.0,
+              "parallax": 0.0,
+              "epoch": 2000.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "target_id": "target-sgr-a",
+      "name": "Sgr A*",
+      "pointing_pattern": {
+        "active": "PointedMosaicParameters",
+        "parameters": [
+          {
+            "kind": "PointedMosaicParameters",
+            "offsets": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "units": "arcsec"
+          }
+        ]
+      },
+      "reference_coordinate": {
+        "kind": "icrs",
+        "ra_str": "17:45:40.036",
+        "dec_str": "-29:00:28.17",
+        "pm_ra": 0.0,
+        "pm_dec": 0.0,
+        "parallax": 0.0,
+        "epoch": 2000.0
+      },
+      "radial_velocity": {
+        "quantity": {
+          "value": 0.0,
+          "unit": "km / s"
+        },
+        "definition": "RADIO",
+        "reference_frame": "LSRK",
+        "redshift": 0.0
+      }
+    },
+    {
+      "target_id": "target-j0408",
+      "name": "PKS J0408-6545",
+      "pointing_pattern": {
+        "active": "PointedMosaicParameters",
+        "parameters": [
+          {
+            "kind": "PointedMosaicParameters",
+            "offsets": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              }
+            ],
+            "units": "arcsec"
+          }
+        ]
+      },
+      "reference_coordinate": {
+        "kind": "icrs",
+        "ra_str": "04:08:20.378",
+        "dec_str": "-65:45:09.08",
+        "pm_ra": 0.0,
+        "pm_dec": 0.0,
+        "parallax": 0.0,
+        "epoch": 2000.0
+      },
+      "radial_velocity": {
+        "quantity": {
+          "value": 0.0,
+          "unit": "km / s"
+        },
+        "definition": "RADIO",
+        "reference_frame": "LSRK",
+        "redshift": 0.0
+      },
+      "tied_array_beams": {
+        "pst_beams": [
+          {
+            "beam_id": 1,
+            "beam_name": "PKS J0408-6545 PST1",
+            "beam_coordinate": {
+              "kind": "icrs",
+              "ra_str": "04:08:20.378",
+              "dec_str": "-65:45:09.08",
+              "pm_ra": 0.0,
+              "pm_dec": 0.0,
+              "parallax": 0.0,
+              "epoch": 2000.0
+            }
+          }
+        ],
+        "pss_beams": [
+          {
+            "beam_id": 1,
+            "beam_name": "PKS J0408-6545 PSS1",
+            "beam_coordinate": {
+              "kind": "icrs",
+              "ra_str": "04:08:20.378",
+              "dec_str": "-65:45:09.08",
+              "pm_ra": 0.0,
+              "pm_dec": 0.0,
+              "parallax": 0.0,
+              "epoch": 2000.0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "csp_configurations": [
+    {
+      "config_id": "csp-low-2spws",
+      "name": "csp-low-2spws",
+      "lowcbf": {
+        "do_pst": true,
+        "correlation_spws": [
+          {
+            "spw_id": 1,
+            "logical_fsp_ids": [
+              0,
+              1
+            ],
+            "zoom_factor": 0,
+            "centre_frequency": 199609375.0,
+            "number_of_channels": 96,
+            "integration_time_ms": 849.0
+          },
+          {
+            "spw_id": 2,
+            "logical_fsp_ids": [
+              0,
+              1
+            ],
+            "zoom_factor": 0,
+            "centre_frequency": 255078125.0,
+            "number_of_channels": 14,
+            "integration_time_ms": 849.0
+          }
+        ]
+      }
+    },
+    {
+      "config_id": "csp-low-1spw",
+      "name": "csp-low-1spw",
+      "lowcbf": {
+        "do_pst": false,
+        "correlation_spws": [
+          {
+            "spw_id": 1,
+            "logical_fsp_ids": [
+              0,
+              1
+            ],
+            "zoom_factor": 0,
+            "centre_frequency": 149609375.0,
+            "number_of_channels": 96,
+            "integration_time_ms": 849.0
+          }
+        ]
+      }
+    },
+    {
+      "config_id": "csp-low-1spw-b",
+      "name": "csp-low-1spw-b",
+      "lowcbf": {
+        "do_pst": true,
+        "correlation_spws": [
+          {
+            "spw_id": 1,
+            "logical_fsp_ids": [
+              0,
+              1
+            ],
+            "zoom_factor": 0,
+            "centre_frequency": 152734375.0,
+            "number_of_channels": 96,
+            "integration_time_ms": 849.0
+          }
+        ]
+      }
+    }
+  ],
+  "mccs_allocation": {
+    "mccs_allocation_id": "mccs-allocation-00002",
+    "selected_subarray_definition": "AA0.5",
+    "subarray_beams": [
+      {
+        "apertures": [
+          {
+            "station_id": 345,
+            "substation_id": 1,
+            "weighting_key": "uniform"
+          },
+          {
+            "station_id": 350,
+            "substation_id": 1,
+            "weighting_key": "uniform"
+          },
+          {
+            "station_id": 352,
+            "substation_id": 1,
+            "weighting_key": "uniform"
+          },
+          {
+            "station_id": 431,
+            "substation_id": 1,
+            "weighting_key": "uniform"
+          }
+        ],
+        "subarray_beam_id": 1,
+        "scan_sequence": [
+          {
+            "scan_definition_id": "scan-1",
+            "target_ref": "target-47-tuc",
+            "csp_configuration_ref": "csp-low-2spws",
+            "pointing_correction": "MAINTAIN",
+            "scan_duration_ms": 600000.0,
+            "scan_duration": {
+              "value": 10.0,
+              "unit": "min"
+            }
+          },
+          {
+            "scan_definition_id": "scan-2",
+            "target_ref": "target-sgr-a",
+            "csp_configuration_ref": "csp-low-1spw",
+            "pointing_correction": "MAINTAIN",
+            "scan_duration_ms": 300000.0,
+            "scan_duration": {
+              "value": 300.0,
+              "unit": "s"
+            }
+          },
+          {
+            "scan_definition_id": "scan-3",
+            "target_ref": "target-j0408",
+            "csp_configuration_ref": "csp-low-1spw-b",
+            "pointing_correction": "MAINTAIN",
+            "scan_duration_ms": 3600000.0,
+            "scan_duration": {
+              "value": 1.0,
+              "unit": "h"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
