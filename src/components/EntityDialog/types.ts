@@ -47,6 +47,10 @@ export interface EntityTableRow {
   cells: Record<string, EntityValue>;
   /** Rows shown under this one when it is expanded */
   children?: EntityTableRow[];
+  /** Labelled values shown full width under this row when it is expanded, e.g. error details */
+  details?: EntityField[];
+  /** Highlights the row, e.g. an error message; also labelled, so it isn't shown by colour alone */
+  tone?: 'error' | 'warning';
   /** Start expanded */
   defaultExpanded?: boolean;
 }
@@ -60,6 +64,8 @@ export interface EntityTableContent {
   variant?: 'table' | 'list';
   /** Shown instead of an empty table */
   emptyText?: string;
+  /** List variant: a toggle between oldest and newest first. Give the rows oldest first. */
+  orderToggle?: boolean;
 }
 
 export interface EntityField {

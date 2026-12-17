@@ -1,18 +1,18 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ska-db-oda==30.0.0"]
+# dependencies = []  # ska-db-oda comes from scripts/pdm/pdm-requirement.txt
 #
 # [[tool.uv.index]]
 # name = "ska-nexus"
 # url = "https://artefact.skao.int/repository/pypi-all/simple/"
 # ///
-"""Make the SBD test fixtures for the oso/ components.
+"""Make the test fixtures for the oso/ components.
 
-Three SBDs, written here so they're easy to review, then loaded through the
-pinned PDM and dumped as the services return them (FastAPI: model_dump(mode="json")),
-so the tests see real service JSON. Keep the PDM version the same as in
-dump_pdm_schema.py.
+Written here so they're easy to review, then loaded through the PDM in
+pdm-requirement.txt and dumped as the services return them (FastAPI:
+model_dump(mode="json")), so the tests see real service JSON.
 
+SBDs (sbd/fixtures):
 - mid_multiscan: 3 scans, each with its own target, CSP setup and duration (1 and 2 spws, mixed units)
 - low_single_beam: 1 subarray beam, 3 scans, each with its own target, CSP setup and duration
 - low_multi_beam: 2 subarray beams x 2 scans
@@ -20,14 +20,20 @@ dump_pdm_schema.py.
 Frequencies follow the design canvas where they're realistic. Expected summary
 values are in the comments; the tests check them.
 
-Usage: uv run --script scripts/pdm/make_sbd_fixtures.py OUTPUT_DIR
+Execution blocks (eb/fixtures):
+- eb_low_complete: a successful run of low_single_beam's first two scans, incl. an OTHER command
+- eb_mid_failed: a run of mid_multiscan that fails to configure (state transition error),
+  then an Abort with no response
+
+Usage (or `make pdm-fixtures`):
+  uv run --with-requirements scripts/pdm/pdm-requirement.txt --script scripts/pdm/make_fixtures.py src/oso
 """
 
 import json
 import sys
 from pathlib import Path
 
-from ska_oso_pdm import SBDefinition
+from ska_oso_pdm import OSOExecutionBlock, SBDefinition
 
 LOW_CHANNEL_HZ = 781_250
 
@@ -123,20 +129,24 @@ SGR_A = ("17:45:40.036", "-29:00:28.17")
 J0408 = ("04:08:20.378", "-65:45:09.08")
 
 
+def metadata(version: int, created: str, modified: str, by: str = "Alex Mock") -> dict:
+    # Fixed, so the fixtures don't change on every run
+    return {
+        "version": version,
+        "created_by": by,
+        "created_on": created,
+        "last_modified_by": by,
+        "last_modified_on": modified,
+        "pdm_version": "30.0.0",
+    }
+
+
 def base(sbd_id: str, name: str, telescope: str) -> dict:
     return {
         "sbd_id": sbd_id,
         "name": name,
         "telescope": telescope,
-        # Fixed, so the fixtures don't change on every run
-        "metadata": {
-            "version": 3,
-            "created_by": "Alex Mock",
-            "created_on": "2026-12-07T14:03:16Z",
-            "last_modified_by": "Alex Mock",
-            "last_modified_on": "2026-12-07T15:53:59Z",
-            "pdm_version": "30.0.0",
-        },
+        "metadata": metadata(3, "2026-12-07T14:03:16Z", "2026-12-07T15:53:59Z"),
     }
 
 
@@ -232,20 +242,143 @@ LOW_MULTI_BEAM = base("sbd-1qd1tmmctdd6", "Low multi-beam", "ska_low") | {
     },
 }
 
-FIXTURES = {
+def at(time: str) -> str:
+    return f"2026-12-08T{time}Z"
+
+
+def message(time: str, text: str, message_type: str = "INFO") -> dict:
+    return {"timestamp": at(time), "message": text, "message_type": message_type}
+
+
+def command(
+    command_type: str,
+    request: str,
+    sent: str,
+    received: str | None,
+    status: str | None = "OK",
+    result: str | None = '[0, "Command completed OK"]',
+    error: dict | None = None,
+) -> dict:
+    return {
+        "command": command_type,
+        "request": request,
+        "status": status,
+        "request_sent_at": at(sent),
+        "response_received_at": at(received) if received else None,
+        "response": {"result": result} if result else None,
+        "error": error,
+    }
+
+
+LOW_TMC = "ska_low/tm_subarray_node/1"
+LOW_QA = "low-sdp/qametrics/01"
+MID_TMC = "ska_mid/tm_subarray_node/1"
+
+EB_LOW_COMPLETE = {
+    "eb_id": "eb-1qda0q0mtc3j",
+    "telescope": "ska_low",
+    "sbd_ref": "sbd-1qd1tmmatcxy",
+    "sbd_version": 3,
+    "sbi_ref": "sbi-1qda0q0ptd46",
+    "metadata": metadata(14, at("10:00:01"), at("10:16:12"), by="oet"),
+    "labels": {"campaign": "AA0.5 commissioning"},
+    "execution_messages": [
+        message("10:00:01", "Created execution block eb-1qda0q0mtc3j"),
+        message("10:00:02", "Assigning resources to subarray 1"),
+        message("10:00:08", "Scan 1/2: configuring for 47 Tuc"),
+        message("10:00:13", "Scan 1/2: observing until ~10:10"),
+        message("10:10:14", "Scan 2/2: configuring for Sgr A*"),
+        message("10:10:19", "Scan 2/2: observing until ~10:15"),
+        message("10:15:20", "Releasing resources from subarray 1"),
+        message("10:16:12", "Observation complete"),
+    ],
+    "request_responses": [
+        command("ASSIGN_RESOURCES", f"{LOW_TMC}/AssignResources", "10:00:02", "10:00:07.800"),
+        command("OTHER", f"{LOW_QA}/ConfigureMonitor", "10:00:07.900", "10:00:08.300"),
+        command("CONFIGURE", f"{LOW_TMC}/Configure", "10:00:08.400", "10:00:12.300"),
+        command("SCAN", f"{LOW_TMC}/Scan", "10:00:13", "10:10:13.400"),
+        command("CONFIGURE", f"{LOW_TMC}/Configure", "10:10:14", "10:10:18.200"),
+        command("SCAN", f"{LOW_TMC}/Scan", "10:10:19", "10:15:19.100"),
+        command("END", f"{LOW_TMC}/End", "10:15:19.200", "10:15:20.400"),
+        command("RELEASE_RESOURCES", f"{LOW_TMC}/ReleaseAllResources", "10:15:20.500", "10:16:12"),
+    ],
+}
+
+EB_MID_FAILED = {
+    "eb_id": "eb-1qda0q0ptdt9",
+    "telescope": "ska_mid",
+    "sbd_ref": "sbd-1qd1tmmatdep",
+    "sbd_version": 3,
+    "sbi_ref": "sbi-1qda0q0ptdzj",
+    "metadata": metadata(6, at("11:30:00"), at("11:30:52"), by="oet"),
+    "execution_messages": [
+        message("11:30:00", "Created execution block eb-1qda0q0ptdt9"),
+        message("11:30:01", "Assigning resources to subarray 1"),
+        message("11:30:09", "Scan 1/3: configuring for Hercules A"),
+        message(
+            "11:30:41",
+            "Scan 1/3: configure failed: obsState is FAULT, expected READY",
+            "ERROR",
+        ),
+        message(
+            "11:30:52",
+            "Subarray 1 was left in FAULT and its resources were not released",
+            "ERROR",
+        ),
+    ],
+    "request_responses": [
+        command("ASSIGN_RESOURCES", f"{MID_TMC}/AssignResources", "11:30:01", "11:30:08.600"),
+        command(
+            "CONFIGURE",
+            f"{MID_TMC}/Configure",
+            "11:30:09",
+            "11:30:41.200",
+            status="ERROR",
+            result=None,
+            error={
+                "detail": "obsState of ska_mid/tm_subarray_node/1 is FAULT, expected READY",
+                "stacktrace": (
+                    "Traceback (most recent call last):\n"
+                    '  File "ska_oso_scripting/core/execution.py", line 214, in execute_command_and_wait_for_transition\n'
+                    "    wait_for_value(attribute, expected_state)\n"
+                    "ska_oso_scripting.core.execution.ValueTransitionError: obsState is FAULT, expected READY"
+                ),
+                "transition": {
+                    "attribute": "obsState",
+                    "expected_state": "READY",
+                    "final_state": "FAULT",
+                    "lrc_result": '[3, "Configure failed on CSP subarray: FSP 3 unavailable"]',
+                },
+            },
+        ),
+        # Sent after the failure, but nothing came back
+        command("ABORT", f"{MID_TMC}/Abort", "11:30:42", None, status=None, result=None),
+    ],
+}
+
+SBD_FIXTURES = {
     "mid_multiscan": MID_MULTISCAN,
     "low_single_beam": LOW_SINGLE_BEAM,
     "low_multi_beam": LOW_MULTI_BEAM,
 }
 
+EB_FIXTURES = {
+    "eb_low_complete": EB_LOW_COMPLETE,
+    "eb_mid_failed": EB_MID_FAILED,
+}
 
-def main(output_dir: str) -> None:
-    out = Path(output_dir)
+
+def write(out: Path, model: type, fixtures: dict[str, dict]) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    for name, raw in FIXTURES.items():
-        sbd = SBDefinition.model_validate(raw)
-        (out / f"{name}.json").write_text(json.dumps(sbd.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {len(FIXTURES)} fixtures to {out}")
+    for name, raw in fixtures.items():
+        entity = model.model_validate(raw)
+        (out / f"{name}.json").write_text(json.dumps(entity.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {len(fixtures)} fixtures to {out}")
+
+
+def main(oso_dir: str) -> None:
+    write(Path(oso_dir) / "sbd" / "fixtures", SBDefinition, SBD_FIXTURES)
+    write(Path(oso_dir) / "eb" / "fixtures", OSOExecutionBlock, EB_FIXTURES)
 
 
 if __name__ == "__main__":

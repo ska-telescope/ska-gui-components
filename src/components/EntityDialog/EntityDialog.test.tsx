@@ -290,3 +290,77 @@ describe('stories', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });
+
+describe('row tone, details and order', () => {
+  const list: EntityTableContent = {
+    kind: 'table',
+    variant: 'list',
+    title: 'Messages',
+    orderToggle: true,
+    columns: [
+      { key: 'message', label: 'Message' },
+      { key: 'at', label: 'Time', type: 'datetime' },
+    ],
+    rows: [
+      { cells: { message: 'First', at: '2026-11-18T15:19:22Z' } },
+      { cells: { message: 'Failed', at: '2026-11-18T15:19:45Z' }, tone: 'error' },
+    ],
+  };
+
+  it('labels toned list rows, so they are not shown by colour alone', () => {
+    renderDialog({ tabs: [{ id: 'm', label: 'Messages', content: list }] });
+    const items = within(screen.getByRole('list', { name: 'Messages' })).getAllByRole('listitem');
+    expect(items[1]).toHaveTextContent('ErrorFailed');
+    expect(items[0]).not.toHaveTextContent('Error');
+  });
+
+  it('toggles between oldest and newest first', async () => {
+    const { user } = renderDialog({ tabs: [{ id: 'm', label: 'Messages', content: list }] });
+    const first = () =>
+      within(screen.getByRole('list', { name: 'Messages' })).getAllByRole('listitem')[0];
+    expect(first()).toHaveTextContent('First');
+    await user.click(screen.getByRole('button', { name: 'Oldest first. Switch to newest first' }));
+    expect(first()).toHaveTextContent('Failed');
+    expect(screen.getByRole('button', { name: /^Newest first/ })).toBeInTheDocument();
+  });
+
+  it('has no order toggle unless asked', () => {
+    renderDialog({
+      tabs: [{ id: 'm', label: 'Messages', content: { ...list, orderToggle: false } }],
+    });
+    expect(screen.queryByRole('button', { name: /first/ })).not.toBeInTheDocument();
+  });
+
+  it('expands a row to full-width details', async () => {
+    const { user } = renderDialog({
+      tabs: [
+        {
+          id: 'c',
+          label: 'Commands',
+          content: {
+            kind: 'table',
+            title: 'Commands',
+            columns: [
+              { key: 'command', label: 'Command' },
+              { key: 'response', label: 'Response' },
+            ],
+            rows: [
+              { cells: { command: 'Assign', response: 'OK' } },
+              {
+                cells: { command: 'Configure', response: 'Error' },
+                tone: 'error',
+                details: [{ label: 'Error', value: 'obsState is FAULT', span: 3 }],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const table = screen.getByRole('table', { name: 'Commands' });
+    // Only the row with details can expand
+    expect(within(table).getAllByRole('button', { name: 'Expand row' })).toHaveLength(1);
+    await user.click(within(table).getByRole('button', { name: 'Expand row' }));
+    const detailsCell = within(table).getByText('obsState is FAULT').closest('td')!;
+    expect(detailsCell).toHaveAttribute('colspan', '2');
+  });
+});

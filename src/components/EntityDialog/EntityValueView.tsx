@@ -5,7 +5,12 @@ import type { EntityValue, EntityValueObject, StatusTone, ValueType } from './ty
 
 const DASH = '—';
 const tabularNums: SxProps<Theme> = { fontVariantNumeric: 'tabular-nums' };
-const mono: SxProps<Theme> = { fontFamily: 'monospace', fontSize: '0.92em' };
+// pre-wrap keeps line breaks and spacing, e.g. in stack traces
+const mono: SxProps<Theme> = {
+  fontFamily: 'monospace',
+  fontSize: '0.92em',
+  whiteSpace: 'pre-wrap',
+};
 
 const TONE_COLOR: Record<StatusTone, 'success' | 'info' | 'warning' | 'error' | 'default'> = {
   success: 'success',

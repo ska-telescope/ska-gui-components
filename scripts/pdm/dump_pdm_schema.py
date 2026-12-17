@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["ska-db-oda==30.0.0"]
+# dependencies = []  # ska-db-oda comes from scripts/pdm/pdm-requirement.txt
 #
 # [[tool.uv.index]]
 # name = "ska-nexus"
@@ -8,17 +8,17 @@
 # ///
 """Write a models-only OpenAPI document for the PDM entities the oso/ components use.
 
-Run with `uv run --script`, which installs the pinned ska-db-oda (the PDM ships in
-it). The PDM version in the dependency above must match the deployed services;
-change it there and regenerate with `make models`.
+Run via `make models`, which installs the ska-db-oda in pdm-requirement.txt (the PDM
+ships in it). That version must match the deployed services; change it there and
+regenerate.
 
-Usage: uv run --script scripts/pdm/dump_pdm_schema.py OUTPUT_JSON
+Usage: uv run --with-requirements scripts/pdm/pdm-requirement.txt --script scripts/pdm/dump_pdm_schema.py OUTPUT_JSON
 """
 
 import json
 import sys
 import warnings
-from importlib.metadata import version
+from importlib.metadata import distribution
 from typing import Any
 
 from pydantic.json_schema import models_json_schema
@@ -62,6 +62,14 @@ def _tidy(node: Any) -> Any:
     return node
 
 
+def pdm_version() -> str:
+    """The installed ska-db-oda version, plus the commit when installed from git (unreleased)."""
+    dist = distribution("ska-db-oda")
+    direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
+    commit = direct_url.get("vcs_info", {}).get("commit_id")
+    return f"{dist.version}+{commit[:8]}" if commit else dist.version
+
+
 def main(output_path: str) -> None:
     # Validation mode, not serialization: PdmObject has a wrap model_serializer,
     # so pydantic can't infer a serialization schema and gives a bare object.
@@ -77,7 +85,7 @@ def main(output_path: str) -> None:
         )
     spec = {
         "openapi": "3.1.0",
-        "info": {"title": "ska-oso-pdm", "version": version("ska-db-oda")},
+        "info": {"title": "ska-oso-pdm", "version": pdm_version()},
         "paths": {},
         "components": {"schemas": _tidy(schema["$defs"])},
     }

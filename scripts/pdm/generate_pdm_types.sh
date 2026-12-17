@@ -1,6 +1,6 @@
 #!/bin/bash
 # Regenerates the PDM TypeScript types in src/oso/generated/pdm from the pinned
-# ska-db-oda version (see the dependency in dump_pdm_schema.py), using
+# ska-db-oda in pdm-requirement.txt, using
 # openapi-generator's typescript-axios generator in a container, models only.
 #
 # Run via `make models`. Requires uv and docker (or podman). Environment variables:
@@ -22,7 +22,7 @@ SPEC_FILE="build/pdm-openapi.json"
 
 mkdir -p "$(dirname "$SPEC_FILE")"
 trap 'rm -f "$SPEC_FILE"' EXIT
-uv run --script scripts/pdm/dump_pdm_schema.py "$SPEC_FILE"
+uv run --with-requirements scripts/pdm/pdm-requirement.txt --script scripts/pdm/dump_pdm_schema.py "$SPEC_FILE"
 PDM_VERSION="$(jq -r '.info.version' "$SPEC_FILE")"
 
 # models/index.ts is a supporting file whose template lists the models, so it

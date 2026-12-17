@@ -9,6 +9,7 @@ import type {
   EntityTableRow,
   EntityValue,
 } from '../../components/EntityDialog/types';
+import { metadataTab, telescopeChips } from '../common';
 import type { SBDefinition } from '../generated/pdm';
 import { summariseSbd, type FrequencySummary, type SbdSummary } from './summary';
 
@@ -24,27 +25,24 @@ export interface SBDefinitionSummaryExtras {
 
 export type SBDefinitionSummaryContentProps = Omit<EntityDialogProps, 'open' | 'onClose'>;
 
-const TELESCOPE_LABEL: Record<string, string> = { ska_mid: 'Mid', ska_low: 'Low' };
-
 /** Builds the EntityDialog props for an SBD. Never throws. */
 export function sbDefinitionSummaryProps(
   sbd: SBDefinition,
   extras: SBDefinitionSummaryExtras = {},
 ): SBDefinitionSummaryContentProps {
   const summary = summariseSbd(sbd);
-  const telescope = TELESCOPE_LABEL[String(sbd?.telescope)];
   return {
     header: {
       kind: 'Scheduling block definition',
       title: typeof sbd?.name === 'string' && sbd.name ? sbd.name : undefined,
       id: typeof sbd?.sbd_id === 'string' ? sbd.sbd_id : undefined,
-      chips: telescope ? [telescope] : [],
+      chips: telescopeChips(sbd?.telescope),
       relations: extras.relations,
       links: extras.links,
     },
     tabs: [
       { id: 'summary', label: 'Summary', content: summaryContent(summary) },
-      metadataTab(sbd),
+      metadataTab(sbd?.metadata),
       ...(extras.tabs ?? []),
     ],
     rawJson: sbd,
@@ -145,23 +143,4 @@ function frequencyValue(frequency: FrequencySummary | null): EntityValue {
   return frequency.spws.length
     ? { type: 'text', value: frequency.text, tooltip: frequency.spws }
     : frequency.text;
-}
-
-function metadataTab(sbd: SBDefinition): EntityTab {
-  const metadata = sbd?.metadata && typeof sbd.metadata === 'object' ? sbd.metadata : {};
-  return {
-    id: 'metadata',
-    label: 'Metadata',
-    content: {
-      kind: 'fields',
-      items: [
-        { label: 'Last modified by', value: metadata.last_modified_by },
-        { label: 'Last modified', type: 'datetime', value: metadata.last_modified_on },
-        { label: 'Created by', value: metadata.created_by },
-        { label: 'Created', type: 'datetime', value: metadata.created_on },
-        { label: 'Version', value: metadata.version },
-        { label: 'PDM version', value: metadata.pdm_version },
-      ],
-    },
-  };
 }

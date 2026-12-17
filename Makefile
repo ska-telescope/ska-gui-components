@@ -18,10 +18,15 @@ DOCS_SPHINXOPTS = -W --keep-going
 # include your own private variables for custom deployment configuration
 -include PrivateRules.mak
 
-# Regenerate the PDM TypeScript types in src/oso/generated/pdm from the ska-db-oda
-# version pinned in scripts/pdm/dump_pdm_schema.py. Requires uv, jq and docker.
+# Regenerate the PDM TypeScript types in src/oso/generated/pdm, and the test fixtures,
+# from the ska-db-oda in scripts/pdm/pdm-requirement.txt. Require uv (models also jq and docker).
+PDM_REQUIREMENT = scripts/pdm/pdm-requirement.txt
+
 models:
 	scripts/pdm/generate_pdm_types.sh
+
+pdm-fixtures:
+	uv run --with-requirements $(PDM_REQUIREMENT) --script scripts/pdm/make_fixtures.py src/oso
 
 js-post-lint:
 	$(JS_COMMAND_RUNNER) tsc -p tsconfig.json
