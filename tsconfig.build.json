@@ -8,5 +8,5 @@
     "outDir": "dist"
   },
   "include": ["src", "global.d.ts"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/stories"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/stories", "src/oso/sbd/fixtures"]
 }

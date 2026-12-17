@@ -17,6 +17,7 @@ export default defineConfig({
       entry: {
         'ska-gui-components': resolve(import.meta.dirname, './src/index.ts'),
         controlled: resolve(import.meta.dirname, './src/controlled.ts'),
+        oso: resolve(import.meta.dirname, './src/oso/index.ts'),
       },
       formats: ['es'],
       fileName: (format, entryName) => `${entryName}.${format}.js`,

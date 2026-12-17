@@ -9,12 +9,12 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    include: ['**/*.test.tsx'],
+    include: ['**/*.test.tsx', '**/*.test.ts'],
     includeTaskLocation: true,
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     coverage: {
-        exclude: ['**/index.ts', '*.t.ts', '*.d.ts', 'rollup.*', 'vite.*', 'vitest.*', '.make/*', '.storybook/*', 'dist/*', 'types/*', 'src/utils/types/*', 'src/services/*', 'src/components/version/*', '**/*.stories.tsx']
+        exclude: ['**/index.ts', '*.t.ts', '*.d.ts', 'rollup.*', 'vite.*', 'vitest.*', '.make/*', '.storybook/*', 'dist/*', 'types/*', 'src/utils/types/*', 'src/services/*', 'src/components/version/*', '**/*.stories.tsx', 'src/oso/generated/**', 'scripts/**']
       },
     server: {
       deps: {
