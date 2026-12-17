@@ -27,6 +27,7 @@ export default [
       "dist/",
       "node_modules/",
       "build/",
+      "src/oso/generated/**", // generated PDM types (make models)
       "**/*.css",
       "**/*.scss",
       "**/*.ttf",

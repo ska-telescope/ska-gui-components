@@ -19,6 +19,10 @@
       "types": "./dist/controlled.d.ts",
       "import": "./dist/controlled.es.js"
     },
+    "./oso": {
+      "types": "./dist/oso/index.d.ts",
+      "import": "./dist/oso.es.js"
+    },
     "./dist/assets/index.css": "./dist/assets/index.css"
   },
   "files": [

@@ -1,0 +1,3 @@
+# The ska-db-oda (PDM) the oso/ types are made from; the deployed services
+# must match it. Used by `make models`.
+ska-db-oda==31.0.0
