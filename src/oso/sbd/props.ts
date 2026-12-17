@@ -1,7 +1,6 @@
 import type {
   EntityContent,
   EntityDialogProps,
-  EntityLink,
   EntityRelation,
   EntityTab,
   EntityTableColumn,
@@ -9,22 +8,24 @@ import type {
   EntityTableRow,
   EntityValue,
 } from '../../components/EntityDialog/types';
+import {
+  links,
+  metadataTab,
+  odtLink,
+  pttLink,
+  str,
+  telescopeChips,
+  type OsoAppUrls,
+} from '../common';
 import type { SBDefinition } from '../generated/pdm';
 import { summariseSbd, type FrequencySummary, type SbdSummary } from './summary';
 
-/** What the UI adds to the SBD: things that need a lookup or depend on the app. */
-export interface SBDefinitionSummaryExtras {
-  /** E.g. Project (its name needs a lookup) */
-  relations?: EntityRelation[];
-  /** E.g. "Open in ODT" */
-  links?: EntityLink[];
+export interface SBDefinitionSummaryExtras extends OsoAppUrls {
   /** Extra tabs, shown after Summary and Metadata */
   tabs?: EntityTab[];
 }
 
 export type SBDefinitionSummaryContentProps = Omit<EntityDialogProps, 'open' | 'onClose'>;
-
-const TELESCOPE_LABEL: Record<string, string> = { ska_mid: 'Mid', ska_low: 'Low' };
 
 /** Builds the EntityDialog props for an SBD. Never throws. */
 export function sbDefinitionSummaryProps(
@@ -32,19 +33,27 @@ export function sbDefinitionSummaryProps(
   extras: SBDefinitionSummaryExtras = {},
 ): SBDefinitionSummaryContentProps {
   const summary = summariseSbd(sbd);
-  const telescope = TELESCOPE_LABEL[String(sbd?.telescope)];
+  const sbdId = str(sbd?.sbd_id);
+  const prjRef = str(sbd?.prj_ref);
+  // Just the project ID: looking up its name for every SBD isn't worth it
+  const relations: EntityRelation[] = prjRef
+    ? [{ label: 'Project', value: { type: 'ref', id: prjRef } }]
+    : [];
   return {
     header: {
       kind: 'Scheduling block definition',
-      title: typeof sbd?.name === 'string' && sbd.name ? sbd.name : undefined,
-      id: typeof sbd?.sbd_id === 'string' ? sbd.sbd_id : undefined,
-      chips: telescope ? [telescope] : [],
-      relations: extras.relations,
-      links: extras.links,
+      title: str(sbd?.name),
+      id: sbdId,
+      chips: telescopeChips(sbd?.telescope),
+      relations,
+      links: links(
+        odtLink(extras.odtUrl, prjRef, str(sbd?.ob_ref), sbdId),
+        pttLink(extras.pttUrl, 'sbd_id', sbdId),
+      ),
     },
     tabs: [
       { id: 'summary', label: 'Summary', content: summaryContent(summary) },
-      metadataTab(sbd),
+      metadataTab(sbd?.metadata),
       ...(extras.tabs ?? []),
     ],
     rawJson: sbd,
@@ -145,23 +154,4 @@ function frequencyValue(frequency: FrequencySummary | null): EntityValue {
   return frequency.spws.length
     ? { type: 'text', value: frequency.text, tooltip: frequency.spws }
     : frequency.text;
-}
-
-function metadataTab(sbd: SBDefinition): EntityTab {
-  const metadata = sbd?.metadata && typeof sbd.metadata === 'object' ? sbd.metadata : {};
-  return {
-    id: 'metadata',
-    label: 'Metadata',
-    content: {
-      kind: 'fields',
-      items: [
-        { label: 'Last modified by', value: metadata.last_modified_by },
-        { label: 'Last modified', type: 'datetime', value: metadata.last_modified_on },
-        { label: 'Created by', value: metadata.created_by },
-        { label: 'Created', type: 'datetime', value: metadata.created_on },
-        { label: 'Version', value: metadata.version },
-        { label: 'PDM version', value: metadata.pdm_version },
-      ],
-    },
-  };
 }

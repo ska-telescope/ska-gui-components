@@ -11,6 +11,8 @@
     "last_modified_on": "2026-12-07T15:53:59Z",
     "pdm_version": "30.0.0"
   },
+  "prj_ref": "prj-1jmh0k3vw2ds",
+  "ob_ref": "ob-1jmh0k3vw2dt",
   "targets": [
     {
       "target_id": "target-hercules-a",

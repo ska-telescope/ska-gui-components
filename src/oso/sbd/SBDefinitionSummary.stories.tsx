@@ -4,18 +4,11 @@ import lowMultiBeam from './fixtures/low_multi_beam.json';
 import lowSingleBeam from './fixtures/low_single_beam.json';
 import midMultiscan from './fixtures/mid_multiscan.json';
 
-// Real SBD JSON (src/oso/sbd/fixtures, made by scripts/pdm/make_sbd_fixtures.py)
+// Real SBD JSON (src/oso/sbd/fixtures, made by scripts/pdm/make_fixtures.py)
 // mapped by summariseSbd / sbDefinitionSummaryProps
 
-const extras = {
-  relations: [
-    {
-      label: 'Project',
-      value: { type: 'ref' as const, name: 'Cluster Survey', id: 'prj-1jmh0k3vw2ds' },
-    },
-  ],
-  links: [{ label: 'Open in ODT', href: '#' }],
-};
+// Placeholder deployments; the links are built from the SBD's IDs
+const extras = { odtUrl: 'https://example.org/odt', pttUrl: 'https://example.org/ptt' };
 
 export default {
   title: 'OSO/SBDefinitionSummary',

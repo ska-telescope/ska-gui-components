@@ -4,6 +4,10 @@ export { SBDefinitionSummary } from './sbd/SBDefinitionSummary';
 export type { SBDefinitionSummaryProps } from './sbd/SBDefinitionSummary';
 export { sbDefinitionSummaryProps, sbdSummaryTable } from './sbd/props';
 export type { SBDefinitionSummaryContentProps, SBDefinitionSummaryExtras } from './sbd/props';
+export { ExecutionBlockSummary } from './eb/ExecutionBlockSummary';
+export type { ExecutionBlockSummaryProps } from './eb/ExecutionBlockSummary';
+export { ebCommandsTable, executionBlockSummaryProps, ebMessagesList } from './eb/props';
+export type { ExecutionBlockSummaryContentProps, ExecutionBlockSummaryExtras } from './eb/props';
 export { summariseSbd } from './sbd/summary';
 export type {
   FrequencySummary,
@@ -14,5 +18,6 @@ export type {
   MidScanSummary,
   SbdSummary,
 } from './sbd/summary';
+export type { OsoAppUrls } from './common';
 export { PDM_VERSION } from './generated/pdm';
 export type * from './generated/pdm/models';

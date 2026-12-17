@@ -5,7 +5,7 @@ import lowMultiBeamJson from './fixtures/low_multi_beam.json';
 import lowSingleBeamJson from './fixtures/low_single_beam.json';
 import midMultiscanJson from './fixtures/mid_multiscan.json';
 
-// Fixtures: scripts/pdm/make_sbd_fixtures.py (SBD JSON as the services return it).
+// Fixtures: scripts/pdm/make_fixtures.py (SBD JSON as the services return it).
 // Each test gets its own copy, so edge cases can modify it.
 const midMultiscan = () => structuredClone(midMultiscanJson) as SBDefinition;
 const lowSingleBeam = () => structuredClone(lowSingleBeamJson) as SBDefinition;

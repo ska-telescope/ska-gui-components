@@ -15,15 +15,15 @@ export function SBDefinitionSummary({
   open,
   onClose,
   sbd,
-  relations,
-  links,
+  odtUrl,
+  pttUrl,
   tabs,
   initialTab,
   testId = 'sbDefinitionSummary',
 }: SBDefinitionSummaryProps) {
   const props = useMemo(
-    () => sbDefinitionSummaryProps(sbd, { relations, links, tabs }),
-    [sbd, relations, links, tabs],
+    () => sbDefinitionSummaryProps(sbd, { odtUrl, pttUrl, tabs }),
+    [sbd, odtUrl, pttUrl, tabs],
   );
   return (
     <EntityDialog

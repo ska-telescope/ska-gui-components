@@ -1,0 +1,76 @@
+{
+  "eb_id": "eb-1qda0q0ptdt9",
+  "metadata": {
+    "version": 6,
+    "created_by": "oet",
+    "created_on": "2026-12-08T11:30:00Z",
+    "last_modified_by": "oet",
+    "last_modified_on": "2026-12-08T11:30:52Z",
+    "pdm_version": "30.0.0"
+  },
+  "telescope": "ska_mid",
+  "sbd_ref": "sbd-1qd1tmmatdep",
+  "sbd_version": 3,
+  "sbi_ref": "sbi-1qda0q0ptdzj",
+  "request_responses": [
+    {
+      "command": "ASSIGN_RESOURCES",
+      "request": "ska_mid/tm_subarray_node/1/AssignResources",
+      "status": "OK",
+      "response": {
+        "result": "[0, \"Command completed OK\"]"
+      },
+      "request_sent_at": "2026-12-08T11:30:01Z",
+      "response_received_at": "2026-12-08T11:30:08.600000Z"
+    },
+    {
+      "command": "CONFIGURE",
+      "request": "ska_mid/tm_subarray_node/1/Configure",
+      "status": "ERROR",
+      "error": {
+        "detail": "obsState of ska_mid/tm_subarray_node/1 is FAULT, expected READY",
+        "stacktrace": "Traceback (most recent call last):\n  File \"ska_oso_scripting/core/execution.py\", line 214, in execute_command_and_wait_for_transition\n    wait_for_value(attribute, expected_state)\nska_oso_scripting.core.execution.ValueTransitionError: obsState is FAULT, expected READY",
+        "transition": {
+          "attribute": "obsState",
+          "expected_state": "READY",
+          "final_state": "FAULT",
+          "lrc_result": "[3, \"Configure failed on CSP subarray: FSP 3 unavailable\"]"
+        }
+      },
+      "request_sent_at": "2026-12-08T11:30:09Z",
+      "response_received_at": "2026-12-08T11:30:41.200000Z"
+    },
+    {
+      "command": "ABORT",
+      "request": "ska_mid/tm_subarray_node/1/Abort",
+      "request_sent_at": "2026-12-08T11:30:42Z"
+    }
+  ],
+  "execution_messages": [
+    {
+      "message": "Created execution block eb-1qda0q0ptdt9",
+      "message_type": "INFO",
+      "timestamp": "2026-12-08T11:30:00Z"
+    },
+    {
+      "message": "Assigning resources to subarray 1",
+      "message_type": "INFO",
+      "timestamp": "2026-12-08T11:30:01Z"
+    },
+    {
+      "message": "Scan 1/3: configuring for Hercules A",
+      "message_type": "INFO",
+      "timestamp": "2026-12-08T11:30:09Z"
+    },
+    {
+      "message": "Scan 1/3: configure failed: obsState is FAULT, expected READY",
+      "message_type": "ERROR",
+      "timestamp": "2026-12-08T11:30:41Z"
+    },
+    {
+      "message": "Subarray 1 was left in FAULT and its resources were not released",
+      "message_type": "ERROR",
+      "timestamp": "2026-12-08T11:30:52Z"
+    }
+  ]
+}

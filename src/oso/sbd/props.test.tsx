@@ -113,17 +113,20 @@ describe('sbdSummaryTable', () => {
 describe('sbDefinitionSummaryProps', () => {
   it('builds the header, Summary, Metadata and JSON from the SBD and the extras', () => {
     const sbd = midMultiscan();
-    const props = sbDefinitionSummaryProps(sbd, {
-      relations: [{ label: 'Project', value: 'Cluster Survey' }],
-      links: [{ label: 'Open in ODT', href: '/odt' }],
-    });
+    const props = sbDefinitionSummaryProps(sbd, { odtUrl: '/odt/', pttUrl: '/ptt' });
     expect(props.header).toEqual({
       kind: 'Scheduling block definition',
       title: 'Mid multiscan',
       id: 'sbd-1qd1tmmatdep',
       chips: ['Mid'],
-      relations: [{ label: 'Project', value: 'Cluster Survey' }],
-      links: [{ label: 'Open in ODT', href: '/odt' }],
+      relations: [{ label: 'Project', value: { type: 'ref', id: 'prj-1jmh0k3vw2ds' } }],
+      links: [
+        {
+          label: 'Open in ODT',
+          href: '/odt/#/prj-1jmh0k3vw2ds/ob-1jmh0k3vw2dt/sbd-1qd1tmmatdep/metadata',
+        },
+        { label: 'Open in PTT', href: '/ptt?sbd_id=sbd-1qd1tmmatdep' },
+      ],
     });
     expect(props.tabs.map((t) => t.id)).toEqual(['summary', 'metadata']);
     expect(props.tabs[1].content).toMatchObject({
