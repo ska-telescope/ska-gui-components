@@ -25,6 +25,11 @@ Execution blocks (eb/fixtures):
 - eb_mid_failed: a run of mid_multiscan that fails to configure (state transition error),
   then an Abort with no response
 
+SB instances (sbi/fixtures), the runs that made those EBs (no eb_ref: it is
+never populated and is being removed; the EB's sbi_ref links them):
+- sbi_mid_git: script from git (repo, commit, created environment), with runtime arguments
+- sbi_low_filesystem: script from the filesystem: no repo or commit, existing environment
+
 Usage (or `make pdm-fixtures`):
   uv run --with-requirements scripts/pdm/pdm-requirement.txt --script scripts/pdm/make_fixtures.py src/oso
 """
@@ -33,7 +38,7 @@ import json
 import sys
 from pathlib import Path
 
-from ska_oso_pdm import OSOExecutionBlock, SBDefinition
+from ska_oso_pdm import OSOExecutionBlock, SBDefinition, SBInstance
 
 LOW_CHANNEL_HZ = 781_250
 
@@ -358,6 +363,54 @@ EB_MID_FAILED = {
     ],
 }
 
+def call(function_name: str, *args: object, **kwargs: object) -> dict:
+    return {"function_name": function_name, "function_args": {"args": list(args), "kwargs": kwargs}}
+
+
+SBI_MID_GIT = {
+    "sbi_id": "sbi-1qda0q0ptdzj",
+    "telescope": "ska_mid",
+    "sbd_ref": "sbd-1qd1tmmatdep",
+    "sbd_version": 3,
+    "subarray_id": 1,
+    "metadata": metadata(3, at("11:29:58"), at("11:30:52"), by="oet"),
+    "activities": [
+        {
+            "activity_ref": "observe",
+            "executed_at": at("11:29:58"),
+            "runtime_args": [call("init", subarray_id=1), call("main", dry_run=False)],
+            "execution_env": {
+                "repo": "https://gitlab.com/ska-telescope/oso/ska-oso-scripting.git",
+                "path": "scripts/allocate_and_observe_sb.py",
+                "commit": "3f9c2a7e1b4d58c06e2f91a7d3b8c4e5f6a70912",
+                "created_env": True,
+                "oet_version": "10.22.0",
+            },
+        }
+    ],
+}
+
+SBI_LOW_FILESYSTEM = {
+    "sbi_id": "sbi-1qda0q0ptd46",
+    "telescope": "ska_low",
+    "sbd_ref": "sbd-1qd1tmmatcxy",
+    "sbd_version": 3,
+    "subarray_id": 1,
+    "metadata": metadata(2, at("10:00:00"), at("10:16:12"), by="oet"),
+    "activities": [
+        {
+            "activity_ref": "observe",
+            "executed_at": at("10:00:00"),
+            "runtime_args": [call("init", 1), call("main", "sbd-1qd1tmmatcxy", scans=[1, 2], mode=None)],
+            "execution_env": {
+                "path": "file:///scripts/allocate_and_observe_sb.py",
+                "created_env": False,
+                "oet_version": "10.22.0",
+            },
+        }
+    ],
+}
+
 SBD_FIXTURES = {
     "mid_multiscan": MID_MULTISCAN,
     "low_single_beam": LOW_SINGLE_BEAM,
@@ -367,6 +420,12 @@ SBD_FIXTURES = {
 EB_FIXTURES = {
     "eb_low_complete": EB_LOW_COMPLETE,
     "eb_mid_failed": EB_MID_FAILED,
+}
+
+
+SBI_FIXTURES = {
+    "sbi_mid_git": SBI_MID_GIT,
+    "sbi_low_filesystem": SBI_LOW_FILESYSTEM,
 }
 
 
@@ -381,6 +440,7 @@ def write(out: Path, model: type, fixtures: dict[str, dict]) -> None:
 def main(oso_dir: str) -> None:
     write(Path(oso_dir) / "sbd" / "fixtures", SBDefinition, SBD_FIXTURES)
     write(Path(oso_dir) / "eb" / "fixtures", OSOExecutionBlock, EB_FIXTURES)
+    write(Path(oso_dir) / "sbi" / "fixtures", SBInstance, SBI_FIXTURES)
 
 
 if __name__ == "__main__":
