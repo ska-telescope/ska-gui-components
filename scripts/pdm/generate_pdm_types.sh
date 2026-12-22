@@ -3,9 +3,11 @@
 # ska-db-oda in pdm-requirement.txt, using
 # openapi-generator's typescript-axios generator in a container, models only.
 #
-# Run via `make models`. Requires uv and docker (or podman). Environment variables:
-#   OCI_BUILDER   container CLI to use (default: docker)
-#   VOLUME_ROOT   prefix for the mounted repo path, e.g. for minikube NFS shares (default: empty)
+# Run via `make models`. Requires uv, jq and docker (or podman). Environment variables:
+#   OCI_BUILDER      container CLI to use (default: docker)
+#   VOLUME_ROOT      prefix for the mounted repo path, e.g. for minikube NFS shares (default: empty)
+#   GENERATOR_LOCAL  set to 1 when already running inside the generator image (the pdm-update
+#                    CI job, which has no docker): runs the generator directly
 
 set -euo pipefail
 
@@ -14,7 +16,9 @@ cd "$REPO_ROOT"
 
 OCI_BUILDER="${OCI_BUILDER:-docker}"
 VOLUME_ROOT="${VOLUME_ROOT:-}"
-# Same generator version as odt-ui, so the generated names match
+GENERATOR_LOCAL="${GENERATOR_LOCAL:-}"
+# Same generator version as odt-ui, so the generated names match.
+# Keep in step with the pdm-update job image in .gitlab-ci.yml.
 GENERATOR_IMAGE="openapitools/openapi-generator-cli:v7.27.0"
 OUTPUT_DIR="src/oso/generated/pdm"
 # Must be inside the repo, as only the repo is mounted into the container
@@ -57,23 +61,29 @@ for mapping in "${TYPE_MAPPINGS[@]}"; do
   mapping_args+=(--type-mappings "$mapping")
 done
 
-# Generated files must be owned by the invoking user. Rootless podman maps the
-# host user to root in the container, so `--user` would write as an unmapped uid.
-if "$OCI_BUILDER" --version 2>/dev/null | grep -qi podman; then
-  user_args=(--userns=keep-id)
+if [[ -n "$GENERATOR_LOCAL" ]]; then
+  # Already in the generator image: its entrypoint runs the CLI jar
+  generator=(docker-entrypoint.sh)
+  path_prefix=""
 else
-  user_args=(--user "$(id -u):$(id -g)")
+  # Generated files must be owned by the invoking user. Rootless podman maps the
+  # host user to root in the container, so `--user` would write as an unmapped uid.
+  if "$OCI_BUILDER" --version 2>/dev/null | grep -qi podman; then
+    user_args=(--userns=keep-id)
+  else
+    user_args=(--user "$(id -u):$(id -g)")
+  fi
+  generator=("$OCI_BUILDER" run --rm "${user_args[@]}"
+    --volume "${VOLUME_ROOT}${REPO_ROOT}:/spec" "$GENERATOR_IMAGE")
+  path_prefix="/spec/"
 fi
 
 rm -rf "$OUTPUT_DIR"
 
-"$OCI_BUILDER" run --rm \
-  "${user_args[@]}" \
-  --volume "${VOLUME_ROOT}${REPO_ROOT}:/spec" \
-  "$GENERATOR_IMAGE" generate \
-  -i "/spec/$SPEC_FILE" \
+"${generator[@]}" generate \
+  -i "${path_prefix}$SPEC_FILE" \
   -g typescript-axios \
-  -o "/spec/$OUTPUT_DIR" \
+  -o "${path_prefix}$OUTPUT_DIR" \
   --additional-properties "withSeparateModelsAndApi=true,apiPackage=api,modelPackage=models" \
   --global-property "$GLOBAL_PROPERTIES" \
   "${mapping_args[@]}"

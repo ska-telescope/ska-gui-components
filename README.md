@@ -35,6 +35,26 @@ See /docs/src/usage.rst
 
 Add the component in the normal way; using storybook should help with this.
 
+## Regenerating the PDM types
+
+The `oso/` components use TypeScript types generated from the ska-db-oda (PDM) pinned in
+`scripts/pdm/pdm-requirement.txt`, in `src/oso/generated/pdm`, and test fixtures made from it.
+After a ska-db-oda release, on a new branch:
+
+```
+make pdm-update PDM_RELEASE=31.0.0
+```
+
+This pins `ska-db-oda==31.0.0`, regenerates the types (`make models`) and the fixtures
+(`make pdm-fixtures`), and fails if the generated `PDM_VERSION` isn't the release. It needs uv,
+jq and docker (or podman, with `OCI_BUILDER=podman`). Then build and test as usual: a PDM change
+can break the summary components, or need a major version bump.
+
+Or let CI do it: in a `main` pipeline, play the manual job `pdm-update` and enter the
+variable `PDM_RELEASE`. It runs `make pdm-update`, pushes the result to a `pdm-update-<release>`
+branch, and opens an MR into `main`, which is never merged automatically. It needs the masked CI variable
+`PDM_UPDATE_TOKEN`, a project access token with the `write_repository` scope.
+
 ## Releasing
 
 1. `make bump-patch-release`, `make bump-minor-release` or `make bump-major-release`
