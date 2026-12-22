@@ -51,7 +51,7 @@ jq and docker (or podman, with `OCI_BUILDER=podman`). Then build and test as usu
 can break the summary components, or need a major version bump.
 
 Or let CI do it: in a `main` pipeline, play the manual job `pdm-update` and enter the
-variable `PDM_RELEASE`. It runs `make pdm-update`, pushes the result to a `pdm-<release>`
+variable `PDM_RELEASE`. It runs `make pdm-update`, pushes the result to a `pdm-update-<release>`
 branch, and opens an MR into `main`, which is never merged automatically. It needs the masked CI variable
 `PDM_UPDATE_TOKEN`, a project access token with the `write_repository` scope.
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Commits the regenerated PDM pin, types and fixtures to a new branch pdm-<PDM_RELEASE>
+# Commits the regenerated PDM pin, types and fixtures to a new branch pdm-update-<PDM_RELEASE>
 # and pushes it with push options that open an MR into the branch the pipeline ran on.
 # The MR is never merged here: its own pipeline is the gate.
 #
@@ -14,7 +14,8 @@ set -euo pipefail
 : "${PDM_UPDATE_TOKEN:?set the masked CI variable PDM_UPDATE_TOKEN: a project access token with write_repository}"
 : "${CI_COMMIT_BRANCH:?run from a branch pipeline (Build > Pipelines > Run pipeline)}"
 
-BRANCH="pdm-${PDM_RELEASE}"
+# pdm-update-: the project push rule wants 4+ characters before the version
+BRANCH="pdm-update-${PDM_RELEASE}"
 TARGET="$CI_COMMIT_BRANCH"
 MESSAGE="Update PDM types to ska-db-oda ${PDM_RELEASE}"
 # Only what `make pdm-update` writes; anything else in the job's checkout stays out
@@ -37,7 +38,7 @@ fi
 git diff --cached --stat
 git commit --quiet -m "$MESSAGE"
 
-# No --force: if pdm-<release> already exists the push is rejected, rather than replacing it.
+# No --force: if pdm-update-<release> already exists the push is rejected, rather than replacing it.
 # The token is a masked variable, so it's hidden if git prints the URL.
 git push "https://pdm-update:${PDM_UPDATE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" \
   "HEAD:refs/heads/${BRANCH}" \

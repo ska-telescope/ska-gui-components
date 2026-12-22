@@ -38,9 +38,10 @@ pdm-update: pdm-pin
 	$(MAKE) pdm-check-version
 	@echo "Updated the PDM types and fixtures to ska-db-oda $(PDM_RELEASE)"
 
-# Check PDM_RELEASE: set, and a plain version (it ends up in sed, a branch name and a commit message)
+# Check PDM_RELEASE: set, and a plain lowercase version without + (it ends up in sed, a commit
+# message and a branch name, which the project's push rule limits to [-/a-z0-9.])
 pdm-check-release:
-	@if ! echo "$(PDM_RELEASE)" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.]+)?$$'; then \
+	@if ! echo "$(PDM_RELEASE)" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9a-z.]+)?$$'; then \
 		echo "ERROR: set PDM_RELEASE to a ska-db-oda release, e.g. make pdm-update PDM_RELEASE=31.0.0" >&2; \
 		exit 1; \
 	fi

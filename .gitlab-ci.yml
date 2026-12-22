@@ -134,7 +134,7 @@ pdm-update:
   tags:
     - ${SKA_K8S_RUNNER}
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "web"
       when: manual
       # Not played is fine: don't block the pipeline
       allow_failure: true
