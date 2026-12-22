@@ -1,0 +1,46 @@
+{
+  "sbi_id": "sbi-1qda0q0ptdzj",
+  "metadata": {
+    "version": 3,
+    "created_by": "oet",
+    "created_on": "2026-12-08T11:29:58Z",
+    "last_modified_by": "oet",
+    "last_modified_on": "2026-12-08T11:30:52Z",
+    "pdm_version": "30.0.0"
+  },
+  "telescope": "ska_mid",
+  "sbd_ref": "sbd-1qd1tmmatdep",
+  "sbd_version": 3,
+  "subarray_id": 1,
+  "activities": [
+    {
+      "activity_ref": "observe",
+      "executed_at": "2026-12-08T11:29:58Z",
+      "runtime_args": [
+        {
+          "function_name": "init",
+          "function_args": {
+            "kwargs": {
+              "subarray_id": 1
+            }
+          }
+        },
+        {
+          "function_name": "main",
+          "function_args": {
+            "kwargs": {
+              "dry_run": false
+            }
+          }
+        }
+      ],
+      "execution_env": {
+        "repo": "https://gitlab.com/ska-telescope/oso/ska-oso-scripting.git",
+        "path": "scripts/allocate_and_observe_sb.py",
+        "commit": "3f9c2a7e1b4d58c06e2f91a7d3b8c4e5f6a70912",
+        "created_env": true,
+        "oet_version": "10.22.0"
+      }
+    }
+  ]
+}

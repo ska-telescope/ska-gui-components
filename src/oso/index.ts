@@ -8,6 +8,10 @@ export { ExecutionBlockSummary } from './eb/ExecutionBlockSummary';
 export type { ExecutionBlockSummaryProps } from './eb/ExecutionBlockSummary';
 export { ebCommandsTable, executionBlockSummaryProps, ebMessagesList } from './eb/props';
 export type { ExecutionBlockSummaryContentProps, ExecutionBlockSummaryExtras } from './eb/props';
+export { SBInstanceSummary } from './sbi/SBInstanceSummary';
+export type { SBInstanceSummaryProps } from './sbi/SBInstanceSummary';
+export { formatCalls, sbInstanceSummaryProps, sbiSummary } from './sbi/props';
+export type { SBInstanceSummaryContentProps, SBInstanceSummaryExtras } from './sbi/props';
 export { summariseSbd } from './sbd/summary';
 export type {
   FrequencySummary,

@@ -1,0 +1,51 @@
+{
+  "sbi_id": "sbi-1qda0q0ptd46",
+  "metadata": {
+    "version": 2,
+    "created_by": "oet",
+    "created_on": "2026-12-08T10:00:00Z",
+    "last_modified_by": "oet",
+    "last_modified_on": "2026-12-08T10:16:12Z",
+    "pdm_version": "30.0.0"
+  },
+  "telescope": "ska_low",
+  "sbd_ref": "sbd-1qd1tmmatcxy",
+  "sbd_version": 3,
+  "subarray_id": 1,
+  "activities": [
+    {
+      "activity_ref": "observe",
+      "executed_at": "2026-12-08T10:00:00Z",
+      "runtime_args": [
+        {
+          "function_name": "init",
+          "function_args": {
+            "args": [
+              1
+            ]
+          }
+        },
+        {
+          "function_name": "main",
+          "function_args": {
+            "args": [
+              "sbd-1qd1tmmatcxy"
+            ],
+            "kwargs": {
+              "scans": [
+                1,
+                2
+              ],
+              "mode": null
+            }
+          }
+        }
+      ],
+      "execution_env": {
+        "path": "file:///scripts/allocate_and_observe_sb.py",
+        "created_env": false,
+        "oet_version": "10.22.0"
+      }
+    }
+  ]
+}
