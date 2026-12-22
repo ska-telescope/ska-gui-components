@@ -119,6 +119,40 @@ pages:
       - public
     expire_in: 30 days
 
+# Regenerate the PDM types and fixtures from a ska-db-oda release, and open an MR with them
+# (`make pdm-update` locally). In a main pipeline, play this manual job with the variable
+# PDM_RELEASE, e.g. 31.0.0. The MR targets the pipeline's branch, so to test on another branch,
+# run a pipeline on it (Build > Pipelines > Run pipeline) and play the job there.
+# Needs the masked CI variable PDM_UPDATE_TOKEN; see scripts/pdm/push_pdm_update.sh.
+pdm-update:
+  stage: build
+  image:
+    # The pinned generator (keep in step with GENERATOR_IMAGE in scripts/pdm/generate_pdm_types.sh),
+    # as the runners have no docker to start it from generate_pdm_types.sh
+    name: openapitools/openapi-generator-cli:v7.27.0
+    entrypoint: [""]
+  tags:
+    - ${SKA_K8S_RUNNER}
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_PIPELINE_SOURCE == "web"
+      when: manual
+      # Not played is fine: don't block the pipeline
+      allow_failure: true
+  variables:
+    GENERATOR_LOCAL: "1"
+    # Same uv as artefact.skao.int/ska-build-python-ubuntu26
+    UV_VERSION: "0.11.8"
+  before_script:
+    # The generator image has Java but none of the other tools
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git make jq
+    - curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+  script:
+    # Fails unless PDM_RELEASE was entered when playing the job
+    - make pdm-update
+    - scripts/pdm/push_pdm_update.sh
+
 docs-build:
   image: artefact.skao.int/ska-build-python-ubuntu26:1.0.2
   variables:
