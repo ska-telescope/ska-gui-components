@@ -16,17 +16,12 @@
       "target_id": "target-47-tuc",
       "name": "47 Tuc",
       "pointing_pattern": {
-        "active": "PointedMosaicParameters",
+        "active": "SinglePointParameters",
         "parameters": [
           {
-            "kind": "PointedMosaicParameters",
-            "offsets": [
-              {
-                "x": 0.0,
-                "y": 0.0
-              }
-            ],
-            "units": "arcsec"
+            "kind": "SinglePointParameters",
+            "offset_x_arcsec": 0.0,
+            "offset_y_arcsec": 0.0
           }
         ]
       },
@@ -83,17 +78,12 @@
       "target_id": "target-sgr-a",
       "name": "Sgr A*",
       "pointing_pattern": {
-        "active": "PointedMosaicParameters",
+        "active": "SinglePointParameters",
         "parameters": [
           {
-            "kind": "PointedMosaicParameters",
-            "offsets": [
-              {
-                "x": 0.0,
-                "y": 0.0
-              }
-            ],
-            "units": "arcsec"
+            "kind": "SinglePointParameters",
+            "offset_x_arcsec": 0.0,
+            "offset_y_arcsec": 0.0
           }
         ]
       },
@@ -120,17 +110,12 @@
       "target_id": "target-j0408",
       "name": "PKS J0408-6545",
       "pointing_pattern": {
-        "active": "PointedMosaicParameters",
+        "active": "SinglePointParameters",
         "parameters": [
           {
-            "kind": "PointedMosaicParameters",
-            "offsets": [
-              {
-                "x": 0.0,
-                "y": 0.0
-              }
-            ],
-            "units": "arcsec"
+            "kind": "SinglePointParameters",
+            "offset_x_arcsec": 0.0,
+            "offset_y_arcsec": 0.0
           }
         ]
       },

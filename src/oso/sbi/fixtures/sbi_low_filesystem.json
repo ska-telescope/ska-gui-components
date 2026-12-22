@@ -40,12 +40,7 @@
             }
           }
         }
-      ],
-      "execution_env": {
-        "path": "file:///scripts/allocate_and_observe_sb.py",
-        "created_env": false,
-        "oet_version": "10.22.0"
-      }
+      ]
     }
   ]
 }

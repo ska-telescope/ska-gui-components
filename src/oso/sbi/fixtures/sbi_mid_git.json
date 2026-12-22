@@ -33,14 +33,7 @@
             }
           }
         }
-      ],
-      "execution_env": {
-        "repo": "https://gitlab.com/ska-telescope/oso/ska-oso-scripting.git",
-        "path": "scripts/allocate_and_observe_sb.py",
-        "commit": "3f9c2a7e1b4d58c06e2f91a7d3b8c4e5f6a70912",
-        "created_env": true,
-        "oet_version": "10.22.0"
-      }
+      ]
     }
   ]
 }

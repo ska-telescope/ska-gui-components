@@ -2,4 +2,4 @@
 # must match it. Used by `make models` and `make pdm-fixtures`.
 # Pin a release with `make pdm-update PDM_RELEASE=<version>`, which rewrites only the last
 # line. A git commit may be pinned by hand for unreleased PDM changes; pin a release before releasing.
-ska-db-oda==31.0.0
+ska-db-oda==30.0.0
